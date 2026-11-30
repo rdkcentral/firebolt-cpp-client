@@ -28,9 +28,11 @@ namespace Firebolt::Metrics
 {
 namespace
 {
+// Every whitespace character other than ' ' (\t, \n, \v, \f, \r) is a control character
 bool isSpaceOrControl(char c)
 {
-    return std::isspace(static_cast<unsigned char>(c)) || std::iscntrl(static_cast<unsigned char>(c));
+    const auto character = static_cast<unsigned char>(c);
+    return character == ' ' || std::iscntrl(character);
 }
 
 // Firebolt 9: schema is a URI. Checks the RFC 3986 shape "scheme:rest" with no whitespace or control characters.

@@ -204,7 +204,8 @@ TEST_F(MetricsUTest, EventRejectsSchemaThatIsNotAUri)
 {
     EXPECT_CALL(mockHelper, invoke("Metrics.event", _)).Times(0);
 
-    for (const char* bad : {"", "no-scheme", ":missing", "scheme:", "1http://a", "ht tp://a", "http://a b", "ht!tp://a"})
+    for (const char* bad : {"", "no-scheme", ":missing", "scheme:", "1http://a", "ht tp://a", "http://a b", "ht!tp://a",
+                            "http://a\tb", "http://a\nb", "http://a\rb", "http://a\001b", "http://a\177b"})
     {
         auto result = metricsImpl_.event(bad, "{}", std::nullopt);
         ASSERT_FALSE(result) << bad;

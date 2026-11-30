@@ -1,6 +1,11 @@
 # firebolt-cpp-client
 Implementation of Firebolt C++ Client.
 
+## API Specifications
+
+The public API and behaviour of the client are specified in [openspec/](openspec/README.md). Change the spec
+together with the code and tests, and check it with `openspec validate --specs --strict`.
+
 ## API Test App
 
 For usage instructions of the API test application, see:

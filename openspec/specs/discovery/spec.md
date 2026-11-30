@@ -6,7 +6,7 @@ Behaviour of `Discovery.watched` that its contract does not express, including t
 ## Requirements
 
 ### Requirement: watched has no result
-Firebolt 9 defines `Discovery.watched` with no return value, so `watchedV2` SHALL send `Discovery.watched` and return `Result<void>`.
+The Firebolt 9 Updated Spec defines `Discovery.watched` with no return value, so `watchedV2` SHALL send `Discovery.watched` and return `Result<void>`.
 
 #### Scenario: watchedV2 call
 - **WHEN** the caller calls `watchedV2` with an entity id

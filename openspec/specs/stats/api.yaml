@@ -3,7 +3,7 @@ module: Stats
 description: Application-level system information.
 types:
   MemoryInfo:
-    description: Current and maximum memory usage of the container, in bytes. Firebolt 9 types the values `unsigned`; they can exceed 4 GiB, so this client uses `unsigned64`
+    description: Current and maximum memory usage of the container, in bytes. The Firebolt 9 Updated Spec types the values `unsigned`; they can exceed 4 GiB, so this client uses `unsigned64`
     fields:
       userMemoryUsed: {type: unsigned64, description: User memory currently used}
       userMemoryLimit: {type: unsigned64, description: Maximum user memory available}

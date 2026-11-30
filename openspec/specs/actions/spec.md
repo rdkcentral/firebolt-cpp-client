@@ -30,3 +30,10 @@ How the client turns an intent between its C++ form (JSON text) and its wire for
 #### Scenario: Intent that is not an object
 - **WHEN** the platform answers with an array or a string
 - **THEN** the caller receives it serialized as text, unchanged
+
+### Requirement: Intent subscription alias
+`subscribeOnIntentChanged` SHALL behave exactly as `subscribeOnIntent`.
+
+#### Scenario: Subscribe through the alias
+- **WHEN** the caller subscribes with `subscribeOnIntentChanged` and the platform sends `onIntent`
+- **THEN** the callback receives the intent

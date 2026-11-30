@@ -1,6 +1,6 @@
 # firebolt-cpp-client specifications
 
-These files define the public API and the behaviour of the Firebolt C++ client. They are the source of truth: code and tests follow them. `Firebolt9SpecNov.md` is the upstream Firebolt 9 definition; where this client deliberately differs from it, the spec says so.
+These files describe the public API and behaviour of the Firebolt C++ client as implemented, and are the source of truth for new work. The Firebolt 9 Updated Spec is the upstream definition; the specs note where this client deliberately differs from it.
 
 ## Layout
 
@@ -48,7 +48,7 @@ events:   { <name>: ... }      # subscriptions
 
 **Required by default.** Params and fields are required unless marked `optional: true`.
 
-**methods**: `summary`, `params`, `result` (a type; omitted means no value), `errors` (Firebolt 9 specific codes from `common/api.yaml`), `examples` (`{params, result}`: a sample request and its response, for tests; omitted when there are no params and no result), `extension: true` (not in Firebolt 9), `cpp_name` / `cpp_result` (only where the C++ name or result type differs from the rules below). A field can also carry `cpp_name`.
+**methods**: `summary`, `params`, `result` (a type; omitted means no value), `errors` (specific error codes from `common/api.yaml`), `examples` (`{params, result}`: a sample request and its response, for tests; omitted when there are no params and no result), `extension: true` (not in the Firebolt 9 Updated Spec), `cpp_name` / `cpp_result` (only where the C++ name or result type differs from the rules below). A field can also carry `cpp_name`.
 
 **events**: `changes: <getter>` (the payload is that getter's result, and it uses the getter's errors and example) or `payload: <type>` with `examples: [{payload: ...}]`, plus an optional `summary`. The transport adds the `listen` param; it is not declared.
 
@@ -74,4 +74,4 @@ Other signature details (`const`, `[[nodiscard]]`) follow `.github/instructions/
 
 1. Edit `api.yaml` and, if behaviour changes, `spec.md`, in the same change as the code and tests.
 2. Run `openspec validate --specs --strict`.
-3. Anything that is not clear or may be a bug goes to `OPEN_QUESTIONS.md`, not into a requirement.
+3. If something is unclear or may be a bug, ask before writing it as a requirement or changing code.

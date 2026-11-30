@@ -485,7 +485,7 @@
 						"name": "Default Result",
 						"value": {
 							"ifa": "bd87dd10-8d1d-4b93-b1a6-a8e5d410e400",
-							"ifa_type": "idfa",
+							"ifa_type": "dpid",
 							"lmt": "0"
 						}
 					}

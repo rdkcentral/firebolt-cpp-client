@@ -39,7 +39,7 @@ methods:
     result: HDRFormat
     examples: [{result: {hdr10: true, hdr10Plus: true, dolbyVision: true, hlg: true}}]
   dolbyAtmosExperienceAvailable:
-    summary: Returns whether the Dolby Atmos experience is available on the device
+    summary: Returns whether the user would get a Dolby Atmos experience if a Dolby Atmos track were played at this time
     result: boolean
     examples: [{result: true}]
   osName:

@@ -299,7 +299,7 @@ TEST_F(MetricsUTest, ReadySignInSignOutSendNoParameters)
 
 TEST_F(MetricsUTest, StartAndStopContentPayload)
 {
-    expectPayload(mockHelper, "Metrics.startContent", nlohmann::json::object());
+    expectPayload(mockHelper, "Metrics.startContent", nlohmann::json()); // no params at all: null
     EXPECT_TRUE(metricsImpl_.startContent(std::nullopt, std::nullopt));
 
     expectPayload(mockHelper, "Metrics.startContent", {{"entityId", "e1"}, {"agePolicy", "app:adult"}});

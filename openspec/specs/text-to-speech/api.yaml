@@ -34,7 +34,7 @@ types:
       voices: {type: "array<string>", description: Voice names, for example ava}
 methods:
   speak:
-    summary: Speaks the utterance immediately. Any ongoing speech is interrupted and `onSpeechInterrupted` is raised. Only `text` is in the Firebolt 9 Updated Spec; the other params come from the Text To Speech plugin
+    summary: Speaks the utterance immediately. Any ongoing speech is interrupted and `onSpeechInterrupted` is raised. Only `text` is in the Firebolt 9 Updated Spec; the other params come from the Text To Speech plugin, but the app gateway currently forwards only `text` and `callsign` and ignores the rest
     params:
       text: {type: string, description: Plain text or a well-formed SSML document}
       callsign: {type: string, optional: true, description: Application call sign; the platform requires it if `setACL` was called earlier}

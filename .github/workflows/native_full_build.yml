@@ -67,7 +67,15 @@ jobs:
           if [[ -n "$DISPATCH_TRANSPORT_REF" ]]; then
             echo "ref=$DISPATCH_TRANSPORT_REF" >> "$GITHUB_OUTPUT"
           elif [[ "$GITHUB_EVENT_NAME" == "pull_request" && "$PAIRED_TRANSPORT" == "true" ]]; then
-            echo "ref=$PULL_REQUEST_HEAD_REF" >> "$GITHUB_OUTPUT"
+            transport_ref="$PULL_REQUEST_HEAD_REF"
+            found=$(git ls-remote https://github.com/rdkcentral/firebolt-cpp-transport.git \
+              "refs/heads/${transport_ref}" "refs/tags/${transport_ref}")
+            if [[ -z "$found" ]]; then
+              # The paired-transport label asks for a transport branch named like this PR branch. Without one, pair with develop.
+              echo "No Firebolt Transport branch or tag named $transport_ref; falling back to develop"
+              transport_ref="develop"
+            fi
+            echo "ref=$transport_ref" >> "$GITHUB_OUTPUT"
           else
             echo "ref=" >> "$GITHUB_OUTPUT"
           fi

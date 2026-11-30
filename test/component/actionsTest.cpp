@@ -70,6 +70,30 @@ TEST_F(ActionsCTest, SubscribeOnIntent)
     verifyUnsubscribeResult(result);
 }
 
+TEST_F(ActionsCTest, SubscribeOnIntentChanged)
+{
+    auto id = Firebolt::IFireboltAccessor::Instance().ActionsInterface().subscribeOnIntentChanged(
+        [&](const Firebolt::Actions::Intent& payload)
+        {
+            EXPECT_EQ(nlohmann::json::parse(payload.intent), nlohmann::json::parse(R"({"action":"pre-load"})"));
+            EXPECT_EQ(payload.intentId, 3U);
+            {
+                std::lock_guard<std::mutex> lock(mtx);
+                eventReceived = true;
+            }
+            cv.notify_one();
+        });
+
+    ASSERT_TRUE(id) << toError(id);
+    verifyEventSubscription(id);
+
+    triggerEvent("Actions.onIntent", R"({"intent":{"action":"pre-load"},"intentId":3})");
+    verifyEventReceived(mtx, cv, eventReceived);
+
+    auto result = Firebolt::IFireboltAccessor::Instance().ActionsInterface().unsubscribe(id.value());
+    verifyUnsubscribeResult(result);
+}
+
 TEST_F(ActionsCTest, Start)
 {
     const auto intentPayload =

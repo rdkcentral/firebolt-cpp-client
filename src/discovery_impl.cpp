@@ -66,10 +66,9 @@ bool isValidUtcTimestamp(std::string_view value)
            toInt(value.substr(14, 2)) < 60 && toInt(value.substr(17, 2)) < 60;
 }
 
-bool isValidWatchedRequest(const std::string& entityId, const std::optional<double>& progress,
-                           const std::optional<std::string>& watchedOn)
+bool isValidWatchedRequest(const std::string& entityId, const std::optional<double>& progress)
 {
-    return !entityId.empty() && isValidProgress(progress) && (!watchedOn || isValidUtcTimestamp(*watchedOn));
+    return !entityId.empty() && isValidProgress(progress);
 }
 } // namespace
 
@@ -82,7 +81,9 @@ Result<bool> DiscoveryImpl::watched(const std::string& entityId, std::optional<d
                                     std::optional<bool> completed, std::optional<std::string> watchedOn,
                                     std::optional<Firebolt::AgePolicy> agePolicy) const
 {
-    if (!isValidWatchedRequest(entityId, progress, watchedOn))
+    // Deprecated API: watchedOn is forwarded as given, so that timestamps accepted before Firebolt 9 (for example
+    // without fraction digits) keep working; the platform checks it.
+    if (!isValidWatchedRequest(entityId, progress))
     {
         return Result<bool>{Error::InvalidParams};
     }
@@ -113,7 +114,7 @@ Result<void> DiscoveryImpl::watchedV2(const std::string& entityId, std::optional
                                       std::optional<bool> completed, std::optional<std::string> watchedOn,
                                       std::optional<Firebolt::AgePolicy> agePolicy) const
 {
-    if (!isValidWatchedRequest(entityId, progress, watchedOn))
+    if (!isValidWatchedRequest(entityId, progress) || (watchedOn && !isValidUtcTimestamp(*watchedOn)))
     {
         return Result<void>{Error::InvalidParams};
     }

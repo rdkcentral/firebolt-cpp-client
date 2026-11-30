@@ -42,7 +42,7 @@ methods:
   voices:
     summary: Returns the available voices, in no particular order. The list is empty if no speech synthesis engine is available
     result: "array<Voice>"
-    cpp_result: "std::pmr::vector<Voice>"
+    cpp_result: "std::pmr::vector<Voice>" # public since 0.7.0; changing it would break callers, and it uses the default allocator
     examples: [{result: [{name: Salli, lang: en-US, default: true}]}]
   cancel:
     summary: Cancels an utterance

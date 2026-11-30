@@ -28,6 +28,11 @@ namespace Firebolt::Metrics
 {
 namespace
 {
+bool isSpaceOrControl(char c)
+{
+    return std::isspace(static_cast<unsigned char>(c)) || std::iscntrl(static_cast<unsigned char>(c));
+}
+
 // Firebolt 9: schema is a URI. Checks the RFC 3986 shape "scheme:rest" with no whitespace or control characters.
 bool isUri(const std::string& value)
 {
@@ -48,12 +53,7 @@ bool isUri(const std::string& value)
             return false;
         }
     }
-    return std::none_of(value.begin(), value.end(),
-                        [](char c)
-                        {
-                            return std::isspace(static_cast<unsigned char>(c)) ||
-                                   std::iscntrl(static_cast<unsigned char>(c));
-                        });
+    return std::none_of(value.begin(), value.end(), isSpaceOrControl);
 }
 } // namespace
 

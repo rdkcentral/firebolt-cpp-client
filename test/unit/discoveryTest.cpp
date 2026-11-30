@@ -136,11 +136,25 @@ TEST_F(DiscoveryUTest, rejectsMalformedWatchedOn)
         ASSERT_FALSE(watchedV2) << bad;
         EXPECT_EQ(watchedV2.error(), Firebolt::Error::InvalidParams) << bad;
     }
+}
 
-    auto watched =
-        discoveryImpl_.watched("entity123", std::nullopt, std::nullopt, std::string("not a date"), std::nullopt);
-    ASSERT_FALSE(watched);
-    EXPECT_EQ(watched.error(), Firebolt::Error::InvalidParams);
+TEST_F(DiscoveryUTest, deprecatedWatchedForwardsWatchedOnUnchecked)
+{
+    EXPECT_CALL(mockHelper, getJson("Discovery.watched", _))
+        .Times(2)
+        .WillRepeatedly(Invoke(
+            [](const std::string& /* methodName */, const nlohmann::json& parameters)
+            {
+                EXPECT_TRUE(parameters.contains("watchedOn"));
+                return Firebolt::Result<nlohmann::json>{nlohmann::json(true)};
+            }));
+
+    for (const char* watchedOn : {"2024-06-01T12:00:00Z", "2024-06-01T12:00:00.5Z"})
+    {
+        auto result =
+            discoveryImpl_.watched("entity123", std::nullopt, std::nullopt, std::string(watchedOn), std::nullopt);
+        EXPECT_TRUE(result) << watchedOn;
+    }
 }
 
 TEST_F(DiscoveryUTest, acceptsValidWatchedOn)

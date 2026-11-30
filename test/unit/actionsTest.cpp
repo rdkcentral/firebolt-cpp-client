@@ -87,6 +87,18 @@ TEST_F(ActionsUTest, SubscribeOnIntent)
     ASSERT_TRUE(unsubResult) << "ActionsImpl::unsubscribe() returned an error";
 }
 
+TEST_F(ActionsUTest, SubscribeOnIntentChangedIsAliasOfSubscribeOnIntent)
+{
+    mockSubscribe("Actions.onIntent");
+
+    Firebolt::Actions::IActions& actions = actionsImpl_;
+    auto result = actions.subscribeOnIntentChanged([](const Firebolt::Actions::Intent& /*value*/) {});
+
+    ASSERT_TRUE(result) << "subscribeOnIntentChanged() returned an error";
+    EXPECT_EQ(*result, 1U);
+    EXPECT_TRUE(actionsImpl_.unsubscribe(*result));
+}
+
 TEST_F(ActionsUTest, Start)
 {
     constexpr auto intentJsonText =

@@ -1,6 +1,6 @@
 # VideoOutput contract. Field guide: openspec/README.md
 module: VideoOutput
-description: Properties of the active video output. With no display connected, `resolution` is 0 x 0, `refreshRate` and `colorDepth` are 0, and the other properties are `none`.
+description: Properties of the active video output. With no display connected, `refreshRate` and `colorDepth` are 0 and the other properties are `none` (Firebolt 9 Updated Spec). `resolution` lists only five sizes there, but the platform answers 0 x 0 when it has no resolution, and the client returns it unchanged.
 types:
   VideoOutputResolution:
     fields:

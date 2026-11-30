@@ -35,14 +35,13 @@ public:
      * @param[in]  progress    : How much of the content has been watched (0 to 0.99 for VOD, number of seconds
      *                           for live)
      * @param[in]  completed   : Whether or not this viewing is considered "complete" per the app's definition thereof
-     * @param[in]  watchedOn   : The UTC timestamp of when the content was watched, "YYYY-MM-DDThh:mm:ss.sssZ"
-     *                           (exactly this format, with three fraction digits)
+     * @param[in]  watchedOn   : The ISO 8601 timestamp of when the content was watched; sent as given and
+     *                           checked by the platform (watchedV2() requires "YYYY-MM-DDThh:mm:ss.sssZ")
      * @param[in]  agePolicy   : The age policy associated with the watch event. The age policy describes the age groups
      *                           to which content may be directed
      *
      * @retval Whether the platform successfully recorded the watched notification, or an error. InvalidParams is
-     *         returned, without contacting the platform, if entityId is empty, progress is negative or not finite, or
-     *         watchedOn is not a valid UTC timestamp
+     *         returned, without contacting the platform, if entityId is empty or progress is negative or not finite
      *
      * @deprecated Retained only for existing applications. Firebolt 9 defines Discovery.watched with no return
      *         value, which is what watchedV2() implements. Use watchedV2(); it will be renamed to watched() and this

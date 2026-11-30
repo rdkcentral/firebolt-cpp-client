@@ -1,6 +1,6 @@
 # firebolt-cpp-client specifications
 
-These files describe the public API and behaviour of the Firebolt C++ client as implemented, and are the source of truth for new work. The Firebolt 9 Updated Spec is the upstream definition; the specs note where this client deliberately differs from it.
+These files describe the public API and behaviour of the Firebolt C++ client as implemented, and are the source of truth for work in this repository: code and tests follow them. They are written from the Firebolt 9 Updated Spec, which is not kept in this repository and may not be available to every developer. The specs note where this client deliberately differs from it; a new deviation needs API-owner confirmation.
 
 ## Layout
 

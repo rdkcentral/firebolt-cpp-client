@@ -43,7 +43,7 @@ For paired development with an unreleased transport branch, pass its ref explici
 COV_TRANSPORT_REF=RDKEMW-19306 ./cov_build.sh
 ```
 
-The paired ref takes precedence over installed/system transports, is built into `COV_DEPS_PREFIX`, and enables the client's explicit installed-transport version override. In GitHub Actions, dispatch the native build with `transport_ref`, or label a supported client pull request `paired-transport` to select the same-name transport branch. Without a paired ref, the build uses the pinned release path.
+The paired ref takes precedence over installed/system transports, is built into `COV_DEPS_PREFIX`, and enables the client's explicit installed-transport version override. In GitHub Actions, dispatch the native build with `transport_ref`, or label a supported client pull request `paired-transport` to select the same-name transport branch, or transport `develop` when no such branch or tag exists. Without a paired ref, the build uses the pinned release path.
 
 ## Dependency Resolution Order
 

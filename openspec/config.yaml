@@ -1,0 +1,25 @@
+schema: spec-driven
+githubCopilot:
+  cloudAgent: false
+
+context: |
+  Firebolt C++ client (C++17). Public headers: include/firebolt/. Implementation: src/. Unit tests: test/unit/.
+  Read openspec/README.md before writing any artifact: it defines the spec layout and the api.yaml fields.
+  openspec/specs/ describes the current implementation and is the source of truth. Do not re-audit existing code against other documents.
+  The Firebolt 9 Updated Spec is the upstream definition for new or changed APIs. It is not kept in this repository and may not be available locally: if a task needs it and you cannot find it, say so in chat and wait. Do not assume its contents.
+  Deviations from it that the specs note are intentional; a new deviation needs API-owner confirmation.
+  If anything is unclear, conflicting or needs a decision, even a minor detail, ask in chat and wait. Do not assume, and do not change the affected files until it is answered.
+  Coding rules: .github/instructions/coding-guidelines.instructions.md.
+
+rules:
+  proposal:
+    - Keep it short and state what is out of scope.
+    - If no behaviour rule changes (for example only api.yaml changes), set skip_specs to true in the change's .openspec.yaml instead of inventing a requirement.
+  specs:
+    - Never repeat what api.yaml already says (required fields, allowed values, limits).
+    - Refer to methods by wire name and do not restate signatures.
+  design:
+    - Create design.md only for a change that really needs a technical decision.
+  tasks:
+    - When names, types, limits or examples change, include a task to edit openspec/specs/<module>/api.yaml directly (archive does not merge it).
+    - Include tests with the code they cover, and verify with ./run-unit-tests.sh.

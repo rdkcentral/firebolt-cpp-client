@@ -1,6 +1,11 @@
 # firebolt-cpp-client
 Implementation of Firebolt C++ Client.
 
+## API Specifications
+
+The public API and behaviour of the client are specified in [openspec/](openspec/README.md). Change the spec
+together with the code and tests, and check it with `openspec validate --specs --strict`.
+
 ## API Test App
 
 For usage instructions of the API test application, see:
@@ -50,8 +55,10 @@ For CI on paired pull requests, push the transport change to
 PR. Apply the `paired-transport` label to the client PR to select this mode; if
 the label is not available in the repository yet, create it once before
 applying it. On the `labeled` event, CI clones that transport branch, installs
-it into the build image, and builds/tests the client against it. The image-build
-log records the resolved transport commit SHA.
+it into the build image, and builds/tests the client against it. If the
+transport repository has no branch or tag with that name, CI uses the transport
+`develop` branch instead. The image-build log records the resolved transport
+ref and commit SHA.
 
 This is opt-in. An unlabelled client PR and ordinary pushes to `develop` or
 `main` continue to use the release archive pinned by `.transport.version`; they

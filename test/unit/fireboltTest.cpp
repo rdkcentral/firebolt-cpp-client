@@ -74,6 +74,18 @@ TEST_F(FireboltAccessorUTest, DisconnectClearsResumeListener)
     EXPECT_EQ(accessor_.Disconnect(), Firebolt::Error::None);
 }
 
+TEST_F(FireboltAccessorUTest, DisconnectReleasesDisplaySubscriptions)
+{
+    ON_CALL(mockGateway, disconnect()).WillByDefault(Return(Firebolt::Error::None));
+    auto id = accessor_.DisplayInterface().subscribeOnConnectedChanged([](bool /* connected */) {});
+    ASSERT_TRUE(id);
+    ASSERT_EQ(fake_.count(), 1u);
+
+    EXPECT_EQ(accessor_.Disconnect(), Firebolt::Error::None);
+
+    EXPECT_EQ(fake_.count(), 0u);
+}
+
 TEST_F(FireboltAccessorUTest, DestructorClearsResumeListenerAndDisconnects)
 {
     InSequence seq;

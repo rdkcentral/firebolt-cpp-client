@@ -51,7 +51,9 @@ TEST_F(DisplayUTest, ConnectedFalse)
 TEST_F(DisplayUTest, ConnectedBadResponse)
 {
     mock_with_response("Display.connected", "bad_response");
-    ASSERT_FALSE(displayImpl_.connected()) << "DisplayImpl::connected() did not return an error";
+    auto result = displayImpl_.connected();
+    ASSERT_FALSE(result) << "DisplayImpl::connected() did not return an error";
+    EXPECT_EQ(result.error(), Firebolt::Error::InvalidParams);
 }
 
 TEST_F(DisplayUTest, SubscribeOnConnectedChanged)
@@ -67,7 +69,8 @@ TEST_F(DisplayUTest, SubscribeOnConnectedChanged)
 
 TEST_F(DisplayUTest, UnsubscribeAllForwardsToHelper)
 {
-    EXPECT_CALL(mockHelper, unsubscribeAll(&displayImpl_));
+    // The SubscriptionManager destructor releases the owner's subscriptions as well.
+    EXPECT_CALL(mockHelper, unsubscribeAll(&displayImpl_)).Times(::testing::AtLeast(1));
 
     displayImpl_.unsubscribeAll();
 }

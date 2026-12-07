@@ -54,6 +54,7 @@ public:
     subscribeOnDolbyAtmosExperienceAvailableChanged(std::function<void(bool)>&& notification) override;
 
     [[nodiscard]] Result<std::string> name() const override;
+    [[nodiscard]] Result<std::string> brandName() const override;
     Result<SubscriptionId> subscribeOnNameChanged(std::function<void(const std::string&)>&& notification) override;
 
 private:

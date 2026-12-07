@@ -10,6 +10,8 @@ context: |
   Deviations from it that the specs note are intentional; a new deviation needs API-owner confirmation.
   If anything is unclear, conflicting or needs a decision, even a minor detail, ask in chat and wait. Do not assume, and do not change the affected files until it is answered.
   Coding rules: .github/instructions/coding-guidelines.instructions.md.
+  Build and test only through ./build.sh or ./run-unit-tests.sh (see section 17 of the coding rules). Do not hand-roll cmake commands or edit build caches.
+  Choose the transport with --transport-src <checkout> or --transport-root <prefix>. If the build fails against the selected transport, stop and report the incompatibility; do not work around it.
 
 rules:
   proposal:

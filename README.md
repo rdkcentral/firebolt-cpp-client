@@ -24,31 +24,23 @@ Examples:
 
 ### Testing Against Unreleased Transport Changes
 
-For interdependent client and transport development, build the transport into a
-separate install prefix and point the client build at it. This keeps the host
-package untouched and opts into the development version mismatch explicitly:
+`build.sh` is the single entry point for building the client, and `run-unit-tests.sh`
+passes its transport options through. Choose the transport explicitly:
 
 ```bash
-TRANSPORT_DIR=/path/to/firebolt-cpp-transport
-TRANSPORT_BUILD=/tmp/firebolt-transport-build
-TRANSPORT_PREFIX=/tmp/firebolt-transport-install
+# build and install a transport checkout, then build/test the client against it
+./run-unit-tests.sh --transport-src /path/to/firebolt-cpp-transport
 
-cmake -S "$TRANSPORT_DIR" -B "$TRANSPORT_BUILD" \
-	-DCMAKE_BUILD_TYPE=Debug \
-	-DCMAKE_INSTALL_PREFIX="$TRANSPORT_PREFIX" \
-	-DFIREBOLT_TRANSPORT_VERSION=1.2.1-dev.local
-cmake --build "$TRANSPORT_BUILD" --parallel
-cmake --install "$TRANSPORT_BUILD"
-
-cmake -S . -B build-dev -DENABLE_TESTS=ON \
-	-DFIREBOLT_TRANSPORT_ROOT="$TRANSPORT_PREFIX" \
-	-DBUILD_WITH_INSTALLED_TRANSPORT=ON
-./run-all-test.sh
+# or use an existing transport install (contains lib/cmake/FireboltTransport)
+./run-unit-tests.sh --transport-root /path/to/prefix
 ```
 
-The explicit root enables the development mismatch override, and CMake warns if
-the installed package is below `.transport.version`. This affects build-time
-package selection only; BitBake continues to control runtime versions.
+`--transport-src` installs into `build-dev/transport-install` and can be pointed at a
+different checkout at any time. Either option enables the development mismatch
+override, and CMake warns if the transport is below `.transport.version`. This
+affects build-time package selection only; BitBake continues to control runtime
+versions. If the client does not compile against the chosen transport, the build
+fails; that is a real incompatibility to report, not something to work around.
 
 For CI on paired pull requests, push the transport change to
 `rdkcentral/firebolt-cpp-transport` using the **same branch name** as the client
@@ -68,7 +60,7 @@ branches, manually run `main-workflow` and set `transport_ref` to the transport
 branch or tag.
 
 To return to the pinned release dependency, unset `FIREBOLT_TRANSPORT_ROOT` and
-run `./run-all-test.sh --clean` to discard the cached development package path.
+run `./run-unit-tests.sh --clean` to discard the cached development package path.
 
 For the device websocket tunnel, use `setup-device-tunnel.sh`.
 Before running it, export `DEVICE_SSH_USER`, `DEVICE_SSH_HOST`, and `DEVICE_SSH_PORT`.

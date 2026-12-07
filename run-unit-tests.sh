@@ -24,6 +24,7 @@ BUILD_ONLY=false
 NO_BUILD=false
 CLEAN=false
 UNIT_FILTER=""
+BUILD_ARGS=()
 
 usage() {
   cat <<EOF
@@ -36,11 +37,17 @@ Options:
   --build-only                 Build tests only; do not run
   --no-build                    Skip building; run utApp from build-dev/test
   --unit-filter <gtest-filter> GTest filter passed to utApp
+  --transport-src <dir>        Build and install this transport checkout, then
+                               build the client against it
+  --transport-root <prefix>    Build the client against an already installed
+                               transport (contains lib/cmake/FireboltTransport)
   --help                       Show this help
 
 Examples:
   ./run-unit-tests.sh
   ./run-unit-tests.sh --unit-filter "ActionsUTest.*"
+  ./run-unit-tests.sh --transport-src ../firebolt-cpp-transport
+  ./run-unit-tests.sh --transport-root /opt/firebolt-transport
 EOF
 }
 
@@ -79,6 +86,15 @@ while [[ $# -gt 0 ]]; do
       UNIT_FILTER="${2:-}"
       shift
       ;;
+    --transport-src|--transport-root)
+      if [[ $# -lt 2 || -z "${2:-}" || "$2" == --* ]]; then
+        echo "Missing value for $1" >&2
+        usage
+        exit 1
+      fi
+      BUILD_ARGS+=("$1" "$2")
+      shift
+      ;;
     --help|-h)
       usage
       exit 0
@@ -99,7 +115,7 @@ if [[ "$CLEAN" == true ]]; then
 fi
 
 if [[ "$NO_BUILD" == false ]]; then
-  ./build.sh +tests
+  ./build.sh +tests "${BUILD_ARGS[@]}"
 fi
 
 if [[ "$BUILD_ONLY" == true ]]; then

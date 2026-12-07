@@ -118,6 +118,11 @@ Result<std::string> DeviceImpl::name() const
     return helper_.get<Firebolt::JSON::String, std::string>("Device.name");
 }
 
+Result<std::string> DeviceImpl::brandName() const
+{
+    return helper_.get<Firebolt::JSON::String, std::string>("Device.brandName");
+}
+
 Result<SubscriptionId> DeviceImpl::subscribeOnNameChanged(std::function<void(const std::string&)>&& notification)
 {
     return subscriptionManager_.subscribe<Firebolt::JSON::String>("Device.onNameChanged", std::move(notification));

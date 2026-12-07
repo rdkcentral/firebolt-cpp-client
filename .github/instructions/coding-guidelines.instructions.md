@@ -626,8 +626,12 @@ This document is the single authoritative source for coding conventions and work
 
 ## 17. Test Execution Commands
 
+`./build.sh` is the only tool to use for building the client, and `./run-unit-tests.sh` wraps it. Humans, OpenSpec changes and agents must not hand-roll `cmake` invocations or edit build caches to get a build to work. If the build fails, report the failure; do not work around it. In particular, a compile error against the selected transport (for example a missing `IGateway` method) is a client/transport incompatibility to surface, not to patch around. The transport is chosen with `--transport-src <checkout>` or `--transport-root <prefix>`; without either, the version pinned in `.transport.version` is used.
+
 ```bash
 ./run-unit-tests.sh                      # builds build-dev (+tests), runs utApp
+./run-unit-tests.sh --transport-src ../firebolt-cpp-transport   # build/test against a transport checkout
+./run-unit-tests.sh --transport-root /path/to/prefix            # build/test against an installed transport
 ./run-unit-tests.sh --unit-filter "ActionsUTest.*"
 ./run-component-tests-local.sh           # Docker: builds ctApp in build-docker, runs against mock-firebolt
 ./run-component-tests-local.sh --skip-image-build   # reuse existing Docker image
@@ -660,7 +664,7 @@ Each item is unverified or unresolved. Do not "fix" these by assumption; confirm
 
 | ID | Item | Evidence | Needed |
 |---|---|---|---|
-| O-1 | Spec methods marked `C++17: ✅` that the client does not implement | Device: `manufacturer`, `brandName`, `modelId`. Display: `connected` / `onConnectedChanged`. Network: `interfaces`, `interfaceStatus`/`onInterfaceStatusChanged`, `interfaceConfig`/`onInterfaceConfigChanged`, `interfaceStatistics`, `interfaceDetails`/`onInterfaceDetailsChanged` (none in `include/firebolt/*.h`) | Confirm roadmap and ticket owner; these are gaps, not intentional exclusions |
+| O-1 | Spec methods marked `C++17: ✅` that the client does not implement | Device: `manufacturer`, `modelId`. Display: `connected` / `onConnectedChanged`. Network: `interfaces`, `interfaceStatus`/`onInterfaceStatusChanged`, `interfaceConfig`/`onInterfaceConfigChanged`, `interfaceStatistics`, `interfaceDetails`/`onInterfaceDetailsChanged` (none in `include/firebolt/*.h`) | Confirm roadmap and ticket owner; these are gaps, not intentional exclusions |
 | O-2 | Client methods that are not in the spec | `Device.setOsName`, `Device.setOsVersion` (documented as testing-only extensions); `Discovery.watchedV2`; extra optional `TextToSpeech.speak` parameters (`callsign`, `language`, `voice`, `volume`, `rate`, `pitch`) are defined by the Text To Speech Plugin contract and appear in the fixture, but spec #73 lists only `text` | Confirm they are intended extensions or align to the spec |
 | O-3 | `Discovery.watched` shape | Spec #22 returns None. `watched()` returns `Result<bool>` (fixture agrees); `watchedV2()` returns `Result<void>` but invokes wire method `"Discovery.watched"` (unit tests assert this), while the fixture defines a separate `Discovery.watchedV2` returning null | Direction decided: `watched()` is deprecated; `watchedV2()` (no return value, as in the spec) is to be renamed `watched()` later |
 | O-4 | Stats type width | Spec #72 says 32-bit `unsigned`; `Stats::MemoryInfo` and `json_types/stats.h` use `uint64_t` (bytes, no conversion) | Confirm `uint64_t` is intended; update spec or code |

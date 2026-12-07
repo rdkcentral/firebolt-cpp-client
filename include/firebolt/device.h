@@ -180,6 +180,13 @@ public:
     [[nodiscard]] virtual Result<std::string> name() const = 0;
 
     /**
+     * @brief Returns the brand name under which the device was marketed to consumers
+     *
+     * @retval The brand name string or error
+     */
+    [[nodiscard]] virtual Result<std::string> brandName() const = 0;
+
+    /**
      * @brief Subscribe to device friendly name changes
      *
      * @retval SubscriptionId or error

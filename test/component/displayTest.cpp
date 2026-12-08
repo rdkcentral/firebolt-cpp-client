@@ -56,7 +56,9 @@ TEST_F(DisplayCTest, SubscribeOnConnectedChanged)
             cv.notify_one();
         });
 
+    ASSERT_TRUE(id) << toError(id);
     verifyEventSubscription(id);
+
     triggerEvent("Display.onConnectedChanged", R"({ "value": false })");
     verifyEventReceived(mtx, cv, eventReceived);
 

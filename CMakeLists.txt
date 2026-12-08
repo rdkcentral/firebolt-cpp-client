@@ -82,11 +82,15 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 )
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/.transport.version" FIREBOLT_TRANSPORT_VERSION_RAW)
 string(STRIP "${FIREBOLT_TRANSPORT_VERSION_RAW}" FIREBOLT_TRANSPORT_VERSION)
+# find_package() accepts numbers only, so an RC pin such as 1.1.14.rc1 is checked as 1.1.14.
+string(REGEX REPLACE "^([0-9]+\\.[0-9]+\\.[0-9]+).*" "\\1" FIREBOLT_TRANSPORT_MIN_VERSION "${FIREBOLT_TRANSPORT_VERSION}")
 
 if(BUILD_WITH_INSTALLED_TRANSPORT AND (FIREBOLT_TRANSPORT_ROOT OR FireboltTransport_ROOT))
     find_package(FireboltTransport CONFIG REQUIRED)
-    if(FireboltTransport_VERSION VERSION_LESS FIREBOLT_TRANSPORT_VERSION)
+    if(FireboltTransport_VERSION VERSION_LESS FIREBOLT_TRANSPORT_MIN_VERSION)
         message(WARNING "Using FireboltTransport ${FireboltTransport_VERSION} although ${FIREBOLT_TRANSPORT_VERSION} is required; development version mismatch is enabled")
+        # The installed package of this development build must accept the Transport it was built with.
+        set(FIREBOLT_TRANSPORT_MIN_VERSION "")
     else()
         message(STATUS "Transport: installed version: ${FireboltTransport_VERSION}, minimum required: ${FIREBOLT_TRANSPORT_VERSION}")
     endif()
@@ -94,7 +98,7 @@ else()
     if(BUILD_WITH_INSTALLED_TRANSPORT)
         message(STATUS "Ignoring BUILD_WITH_INSTALLED_TRANSPORT without an explicit FireboltTransport root")
     endif()
-    find_package(FireboltTransport ${FIREBOLT_TRANSPORT_VERSION} CONFIG REQUIRED)
+    find_package(FireboltTransport ${FIREBOLT_TRANSPORT_MIN_VERSION} CONFIG REQUIRED)
     message(STATUS "Transport: installed version: ${FireboltTransport_VERSION}, minimum required: ${FIREBOLT_TRANSPORT_VERSION}")
 endif()
 

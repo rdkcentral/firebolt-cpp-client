@@ -1,4 +1,7 @@
 @PACKAGE_INIT@
 
+include(CMakeFindDependencyMacro)
+find_dependency(FireboltTransport @FIREBOLT_TRANSPORT_MIN_VERSION@ CONFIG)
+
 include("${CMAKE_CURRENT_LIST_DIR}/FireboltClientTargets.cmake")
 

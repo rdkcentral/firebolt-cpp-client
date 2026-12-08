@@ -69,10 +69,11 @@ TEST_F(DisplayUTest, SubscribeOnConnectedChanged)
 
 TEST_F(DisplayUTest, UnsubscribeAllForwardsToHelper)
 {
-    // The SubscriptionManager destructor releases the owner's subscriptions as well.
-    EXPECT_CALL(mockHelper, unsubscribeAll(&displayImpl_)).Times(::testing::AtLeast(1));
+    // The SubscriptionManager destructor also releases the owner's subscriptions, so verify before fixture destruction.
+    EXPECT_CALL(mockHelper, unsubscribeAll(&displayImpl_)).Times(1);
 
     displayImpl_.unsubscribeAll();
+    EXPECT_TRUE(::testing::Mock::VerifyAndClearExpectations(&mockHelper));
 }
 
 TEST_F(DisplayUTest, Edid)

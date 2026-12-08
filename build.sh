@@ -96,7 +96,7 @@ fi
 
 forceConfigure=false
 if [[ -n "$transportRoot" ]]; then
-  params+=" -DFIREBOLT_TRANSPORT_ROOT=$transportRoot -DBUILD_WITH_INSTALLED_TRANSPORT=ON"
+  set -- "-DFIREBOLT_TRANSPORT_ROOT=$transportRoot" "-DBUILD_WITH_INSTALLED_TRANSPORT=ON" "$@"
   forceConfigure=true
 fi
 

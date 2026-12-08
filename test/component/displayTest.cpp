@@ -60,6 +60,10 @@ TEST_F(DisplayCTest, SubscribeOnConnectedChanged)
     triggerEvent("Display.onConnectedChanged", R"({ "value": false })");
     verifyEventReceived(mtx, cv, eventReceived);
 
+    SetUp();
+    triggerEvent("Display.onConnectedChanged", R"({ "value": "bad_response" })");
+    verifyEventNotReceived(mtx, cv, eventReceived);
+
     auto result = Firebolt::IFireboltAccessor::Instance().DisplayInterface().unsubscribe(id.value());
     verifyUnsubscribeResult(result);
 }

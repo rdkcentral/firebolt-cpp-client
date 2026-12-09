@@ -56,6 +56,8 @@ public:
     [[nodiscard]] Result<std::string> name() const override;
     Result<SubscriptionId> subscribeOnNameChanged(std::function<void(const std::string&)>&& notification) override;
 
+    [[nodiscard]] Result<std::string> brandName() const override;
+
 private:
     Firebolt::Helpers::IHelper& helper_;
     Firebolt::Helpers::SubscriptionManager subscriptionManager_;

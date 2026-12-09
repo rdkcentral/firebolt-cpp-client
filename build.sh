@@ -23,10 +23,14 @@ do_install=false
 params=
 buildType="Debug"
 cleanFirst=false
+transportSrc=
+transportRoot=
 
 while [[ ! -z $1 ]]; do
   case $1 in
   --clean) cleanFirst=true;;
+  --transport-src) transportSrc="$(cd "$2" && pwd)" || exit 1; shift;;
+  --transport-root) transportRoot="$(cd "$2" && pwd)" || exit 1; shift;;
   --release) buildType="Release";;
   --sysroot) SYSROOT_PATH="$2"; shift;;
   -i | --install) do_install=true;;
@@ -69,8 +73,35 @@ fi
 
 $cleanFirst && rm -rf $bdir
 
+if [[ -n "$transportSrc" && -n "$transportRoot" ]]; then
+  echo "Use only one of --transport-src and --transport-root" >&2
+  exit 1
+fi
+
+# Build and install the chosen transport checkout so the client picks it up
+# exactly like an installed package (same mechanism CI uses).
+if [[ -n "$transportSrc" ]]; then
+  transportRoot="$PWD/$bdir/transport-install"
+  # A cache from a different transport checkout cannot be reused.
+  cachedSrc="$(sed -n 's/^CMAKE_HOME_DIRECTORY:INTERNAL=//p' "$bdir/transport-build/CMakeCache.txt" 2>/dev/null || true)"
+  if [[ -n "$cachedSrc" && "$cachedSrc" != "$transportSrc" ]]; then
+    rm -rf "$bdir/transport-build" "$bdir/transport-install"
+  fi
+  cmake -S "$transportSrc" -B "$bdir/transport-build" \
+    -DCMAKE_BUILD_TYPE=$buildType \
+    -DCMAKE_INSTALL_PREFIX="$transportRoot" || exit $?
+  cmake --build "$bdir/transport-build" --parallel || exit $?
+  cmake --install "$bdir/transport-build" || exit $?
+fi
+
+forceConfigure=false
+if [[ -n "$transportRoot" ]]; then
+  set -- "-DFIREBOLT_TRANSPORT_ROOT=$transportRoot" "-DBUILD_WITH_INSTALLED_TRANSPORT=ON" "$@"
+  forceConfigure=true
+fi
+
 needsConfigure=false
-if [[ ! -e "$bdir" || ! -e "$bdir/CMakeCache.txt" || -n "$@" ]]; then
+if [[ ! -e "$bdir" || ! -e "$bdir/CMakeCache.txt" || -n "$@" || "$forceConfigure" == true ]]; then
   needsConfigure=true
 else
   generator="$(sed -n 's/^CMAKE_GENERATOR:INTERNAL=//p' "$bdir/CMakeCache.txt")"

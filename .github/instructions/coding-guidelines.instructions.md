@@ -626,8 +626,12 @@ This document is the single authoritative source for coding conventions and work
 
 ## 17. Test Execution Commands
 
+`./build.sh` is the only tool to use for building the client, and `./run-unit-tests.sh` wraps it. Humans, OpenSpec changes and agents must not hand-roll `cmake` invocations or edit build caches to get a build to work. If the build fails, report the failure; do not work around it. In particular, a compile error against the selected transport (for example a missing `IGateway` method) is a client/transport incompatibility to surface, not to patch around. The transport is chosen with `--transport-src <checkout>` or `--transport-root <prefix>`; without either, the version pinned in `.transport.version` is used.
+
 ```bash
 ./run-unit-tests.sh                      # builds build-dev (+tests), runs utApp
+./run-unit-tests.sh --transport-src ../firebolt-cpp-transport   # build/test against a transport checkout
+./run-unit-tests.sh --transport-root /path/to/prefix            # build/test against an installed transport
 ./run-unit-tests.sh --unit-filter "ActionsUTest.*"
 ./run-component-tests-local.sh           # Docker: builds ctApp in build-docker, runs against mock-firebolt
 ./run-component-tests-local.sh --skip-image-build   # reuse existing Docker image

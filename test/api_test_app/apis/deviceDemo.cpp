@@ -36,6 +36,7 @@ DeviceDemo::DeviceDemo()
     methods_.push_back("Device.dolbyAtmosExperienceAvailable");
     methods_.push_back("Device.hdr");
     methods_.push_back("Device.name");
+    methods_.push_back("Device.brandName");
     methods_.push_back("Device.timeInActiveState");
     methods_.push_back("Device.uid");
     methods_.push_back("Device.uptime");
@@ -149,6 +150,14 @@ void DeviceDemo::runOption(const std::string& method)
         if (succeed(r))
         {
             std::cout << "Device Name: " << *r << std::endl;
+        }
+    }
+    else if (method == "Device.brandName")
+    {
+        auto r = Firebolt::IFireboltAccessor::Instance().DeviceInterface().brandName();
+        if (succeed(r))
+        {
+            std::cout << "Device Brand Name: " << *r << std::endl;
         }
     }
 }

@@ -122,4 +122,10 @@ Result<SubscriptionId> DeviceImpl::subscribeOnNameChanged(std::function<void(con
 {
     return subscriptionManager_.subscribe<Firebolt::JSON::String>("Device.onNameChanged", std::move(notification));
 }
+
+Result<std::string> DeviceImpl::brandName() const
+{
+    return helper_.get<Firebolt::JSON::String, std::string>("Device.brandName");
+}
+
 } // namespace Firebolt::Device

@@ -70,6 +70,10 @@ methods:
     summary: Returns the device friendly name
     result: string
     examples: [{result: Living Room TV}]
+  brandName:
+    summary: Returns the brand name under which the device was marketed to consumers. Typically also shown on the TV bezel, device label or remote
+    result: string
+    examples: [{result: ""}, {result: Acme}]
 events:
   onHdrChanged: {changes: hdr}
   onDolbyAtmosExperienceAvailableChanged: {changes: dolbyAtmosExperienceAvailable}

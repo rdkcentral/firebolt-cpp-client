@@ -185,6 +185,13 @@ public:
      * @retval SubscriptionId or error
      */
     virtual Result<SubscriptionId> subscribeOnNameChanged(std::function<void(const std::string&)>&& notification) = 0;
+
+    /**
+     * @brief Returns the brand name under which the device was marketed to consumers
+     *
+     * @retval The brand name string or error
+     */
+    [[nodiscard]] virtual Result<std::string> brandName() const = 0;
 };
 
 } // namespace Firebolt::Device

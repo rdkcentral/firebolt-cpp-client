@@ -329,6 +329,35 @@ TEST_F(DeviceUTest, NameBadResponse)
     EXPECT_EQ(result.error(), Firebolt::Error::InvalidParams);
 }
 
+TEST_F(DeviceUTest, BrandName)
+{
+    mock("Device.brandName");
+    auto expectedValue = jsonEngine.get_value("Device.brandName");
+
+    auto result = deviceImpl_.brandName();
+    ASSERT_TRUE(result) << "DeviceImpl::brandName() returned an error";
+
+    EXPECT_EQ(*result, expectedValue);
+    EXPECT_FALSE(result->empty());
+}
+
+TEST_F(DeviceUTest, BrandNameUninitialized)
+{
+    mock_with_response("Device.brandName", "");
+    auto result = deviceImpl_.brandName();
+
+    ASSERT_TRUE(result) << "DeviceImpl::brandName() returned an error";
+    EXPECT_TRUE(result->empty());
+}
+
+TEST_F(DeviceUTest, BrandNameBadResponse)
+{
+    mock_with_response("Device.brandName", 12345);
+    auto result = deviceImpl_.brandName();
+    ASSERT_FALSE(result) << "DeviceImpl::brandName() did not return an error";
+    EXPECT_EQ(result.error(), Firebolt::Error::InvalidParams);
+}
+
 TEST_F(DeviceUTest, SubscribeOnNameChanged)
 {
     nlohmann::json expectedValue = 1;

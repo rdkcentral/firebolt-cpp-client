@@ -10,6 +10,8 @@ context: |
   Deviations from it that the specs note are intentional; a new deviation needs API-owner confirmation.
   If anything is unclear, conflicting or needs a decision, even a minor detail, ask in chat and wait. Do not assume, and do not change the affected files until it is answered.
   Coding rules: .github/instructions/coding-guidelines.instructions.md.
+  Build and test only through ./build.sh or ./run-unit-tests.sh (see section 17 of the coding rules). Do not hand-roll cmake commands or edit build caches.
+  Choose the transport with --transport-src <checkout> or --transport-root <prefix>. If the build fails against the selected transport, stop and report the incompatibility; do not work around it.
 
 rules:
   proposal:
@@ -23,3 +25,6 @@ rules:
   tasks:
     - When names, types, limits or examples change, include a task to edit openspec/specs/<module>/api.yaml directly (archive does not merge it).
     - Include tests with the code they cover, and verify with ./run-unit-tests.sh.
+    - Pay close attention to ABI compatibility when making changes to public headers or data structures, with a keen eye for backward compatibility for existing clients.
+    - Make sure changes to public headers and implementation cpp and headers are consistent and maintain ABI compatibility. The order of shared library symbols should not be altered in a way that breaks existing clients, and should be consistent
+      across all artifacts (cpp headers, implementation, and tests)

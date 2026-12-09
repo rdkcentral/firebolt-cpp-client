@@ -26,3 +26,4 @@ rules:
     - When names, types, limits or examples change, include a task to edit openspec/specs/<module>/api.yaml directly (archive does not merge it).
     - Include tests with the code they cover, and verify with ./run-unit-tests.sh.
     - Pay close attention to ABI compatibility when making changes to public headers or data structures, with a keen eye for backward compatibility for existing clients.
+    - Make sure changes to public headers and implementation cpp and headers are consistent and maintain ABI compatibility.

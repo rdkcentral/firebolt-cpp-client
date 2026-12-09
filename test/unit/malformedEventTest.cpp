@@ -19,6 +19,7 @@
 #include "accessibility_impl.h"
 #include "actions_impl.h"
 #include "device_impl.h"
+#include "display_impl.h"
 #include "fake_subscriptions.h"
 #include "lifecycle_impl.h"
 #include "localization_impl.h"
@@ -92,6 +93,13 @@ TEST_F(MalformedEventUTest, Device)
                            { return impl.subscribeOnDolbyAtmosExperienceAvailableChanged(std::move(cb)); });
     expectMalformedDropped("Device.onNameChanged", 123, "Living Room TV",
                            [&](auto cb) { return impl.subscribeOnNameChanged(std::move(cb)); });
+}
+
+TEST_F(MalformedEventUTest, Display)
+{
+    Firebolt::Display::DisplayImpl impl{mockHelper};
+    expectMalformedDropped("Display.onConnectedChanged", "yes", true,
+                           [&](auto cb) { return impl.subscribeOnConnectedChanged(std::move(cb)); });
 }
 
 TEST_F(MalformedEventUTest, Lifecycle)

@@ -52,7 +52,8 @@ configure_file(
 
 target_link_libraries(${TARGET}
     PRIVATE
-        nlohmann_json::nlohmann_json
+        # Header-only: kept out of the exported target, so users of a static install need not find it.
+        $<BUILD_INTERFACE:nlohmann_json::nlohmann_json>
     PUBLIC
         FireboltTransport::FireboltTransport
 )

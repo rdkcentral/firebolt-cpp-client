@@ -7,6 +7,10 @@ types:
       width: {type: unsigned}
       height: {type: unsigned}
 methods:
+  connected:
+    summary: Returns whether the device is connected to an external or integrated display. An OTT or STB device reports whether a TV is connected over HDMI (hot plug detect); a TV device always reports true. Most apps should use VideoOutput.hdcp for display connectivity
+    result: boolean
+    examples: [{result: true}]
   edid:
     summary: Returns the EDID (and extensions) of the connected or integral display, Base64 encoded
     result: string
@@ -19,3 +23,5 @@ methods:
     summary: Returns the physical (native) resolution of the connected or integral display, in pixels
     result: DisplaySize
     examples: [{result: {width: 1920, height: 1080}}]
+events:
+  onConnectedChanged: {changes: connected}

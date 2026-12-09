@@ -1,4 +1,15 @@
 @PACKAGE_INIT@
 
+include(CMakeFindDependencyMacro)
+find_dependency(FireboltTransport @FIREBOLT_TRANSPORT_MIN_VERSION@ CONFIG)
+
+# A static Transport exports its private dependencies as link-only targets but does not find them itself.
+get_target_property(_firebolt_transport_type FireboltTransport::FireboltTransport TYPE)
+if(_firebolt_transport_type STREQUAL "STATIC_LIBRARY")
+    find_dependency(nlohmann_json CONFIG)
+    find_dependency(websocketpp CONFIG)
+endif()
+unset(_firebolt_transport_type)
+
 include("${CMAKE_CURRENT_LIST_DIR}/FireboltClientTargets.cmake")
 

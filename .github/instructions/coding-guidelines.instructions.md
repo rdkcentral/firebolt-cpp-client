@@ -67,7 +67,7 @@ Every new module must be wired into `src/firebolt.cpp`:
 3. Accessor method returning `Module::IModule&` override.
 4. `unsubscribeAll()` call in the private `unsubscribeAll()` helper — **only if the module supports subscriptions** (i.e., the interface exposes any `subscribeOn*` methods).
 
-Currently 10 modules are cleaned up there: accessibility, actions, device, lifecycle, localization, network, presentation, texttospeech, videooutput, speechsynthesis. Advertising, discovery, display, metrics, and stats have no subscriptions and are intentionally absent. When you add the first subscription to a module, add it to this helper in the same change.
+Currently 11 modules are cleaned up there: accessibility, actions, device, display, lifecycle, localization, network, presentation, texttospeech, videooutput, speechsynthesis. Advertising, discovery, metrics, and stats have no subscriptions and are intentionally absent. When you add the first subscription to a module, add it to this helper in the same change.
 
 Reference: `src/firebolt.cpp` (`FireboltAccessorImpl` ctor initializer list and `unsubscribeAll()`).
 
@@ -664,7 +664,7 @@ Each item is unverified or unresolved. Do not "fix" these by assumption; confirm
 
 | ID | Item | Evidence | Needed |
 |---|---|---|---|
-| O-1 | Spec methods marked `C++17: ✅` that the client does not implement | Device: `manufacturer`, `modelId`. Display: `connected` / `onConnectedChanged`. Network: `interfaces`, `interfaceStatus`/`onInterfaceStatusChanged`, `interfaceConfig`/`onInterfaceConfigChanged`, `interfaceStatistics`, `interfaceDetails`/`onInterfaceDetailsChanged` (none in `include/firebolt/*.h`) | Confirm roadmap and ticket owner; these are gaps, not intentional exclusions |
+| O-1 | Spec methods marked `C++17: ✅` that the client does not implement | Device: `manufacturer`, `brandName`, `modelId`. Network: `interfaces`, `interfaceStatus`/`onInterfaceStatusChanged`, `interfaceConfig`/`onInterfaceConfigChanged`, `interfaceStatistics`, `interfaceDetails`/`onInterfaceDetailsChanged` (none in `include/firebolt/*.h`) | Confirm roadmap and ticket owner; these are gaps, not intentional exclusions |
 | O-2 | Client methods that are not in the spec | `Device.setOsName`, `Device.setOsVersion` (documented as testing-only extensions); `Discovery.watchedV2`; extra optional `TextToSpeech.speak` parameters (`callsign`, `language`, `voice`, `volume`, `rate`, `pitch`) are defined by the Text To Speech Plugin contract and appear in the fixture, but spec #73 lists only `text` | Confirm they are intended extensions or align to the spec |
 | O-3 | `Discovery.watched` shape | Spec #22 returns None. `watched()` returns `Result<bool>` (fixture agrees); `watchedV2()` returns `Result<void>` but invokes wire method `"Discovery.watched"` (unit tests assert this), while the fixture defines a separate `Discovery.watchedV2` returning null | Direction decided: `watched()` is deprecated; `watchedV2()` (no return value, as in the spec) is to be renamed `watched()` later |
 | O-4 | Stats type width | Spec #72 says 32-bit `unsigned`; `Stats::MemoryInfo` and `json_types/stats.h` use `uint64_t` (bytes, no conversion) | Confirm `uint64_t` is intended; update spec or code |

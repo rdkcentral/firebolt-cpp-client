@@ -167,6 +167,16 @@ jobs:
             exit 1
           fi
 
+      - name: Validate transport pin
+        if: steps.version.outputs.is_rc != 'true'
+        shell: bash
+        run: |
+          pin="$(tr -d '[:space:]' < .transport.version)"
+          if [[ ! "$pin" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "ERROR: .transport.version is '${pin}'. A stable release must pin a stable Transport release (X.Y.Z)."
+            exit 1
+          fi
+
       - name: Create tag
         env:
           TAG: ${{ steps.version.outputs.next }}

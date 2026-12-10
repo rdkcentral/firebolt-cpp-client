@@ -886,6 +886,80 @@
 			]
 		},
 		{
+			"name": "Audio.onVolumeChanged",
+			"summary": "Notifies a change of Audio.volume with the new volume level.",
+			"tags": [
+				{
+					"name": "notifier",
+					"x-notifier-for": "Audio.volume",
+					"x-event": "Audio.onVolumeChanged"
+				},
+				{
+					"name": "capabilities",
+					"x-uses": [
+						"xrn:firebolt:capability:cpp-client-only"
+					]
+				}
+			],
+			"params": [
+				{
+					"name": "volume",
+					"summary": "The new volume level, 0 to 100 inclusive.",
+					"schema": {
+						"$ref": "#/components/schemas/Volume"
+					}
+				}
+			],
+			"examples": [
+				{
+					"name": "Volume changed example",
+					"params": [
+						{
+							"name": "volume",
+							"value": 75
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Audio.onMuteChanged",
+			"summary": "Notifies a change of Audio.mute with the new mute state.",
+			"tags": [
+				{
+					"name": "notifier",
+					"x-notifier-for": "Audio.mute",
+					"x-event": "Audio.onMuteChanged"
+				},
+				{
+					"name": "capabilities",
+					"x-uses": [
+						"xrn:firebolt:capability:cpp-client-only"
+					]
+				}
+			],
+			"params": [
+				{
+					"name": "mute",
+					"summary": "True when muted, false when unmuted.",
+					"schema": {
+						"type": "boolean"
+					}
+				}
+			],
+			"examples": [
+				{
+					"name": "Mute changed example",
+					"params": [
+						{
+							"name": "mute",
+							"value": true
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "Network.onConnectedChanged",
 			"summary": "Returns whether the device currently has a usable network connection.",
 			"tags": [
@@ -1110,6 +1184,12 @@
 						"type": "null"
 					}
 				]
+			},
+			"Volume": {
+				"type": "integer",
+				"minimum": 0,
+				"maximum": 100,
+				"description": "The volume level of the device or HDMI-connected audio output device."
 			},
 			"Connected": {
 				"type": "boolean",

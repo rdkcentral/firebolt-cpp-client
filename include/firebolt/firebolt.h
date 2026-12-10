@@ -21,6 +21,7 @@
 #include "firebolt/accessibility.h"
 #include "firebolt/actions.h"
 #include "firebolt/advertising.h"
+#include "firebolt/audio.h"
 #include "firebolt/client_export.h"
 #include "firebolt/device.h"
 #include "firebolt/discovery.h"
@@ -180,5 +181,12 @@ public:
     virtual Actions::IActions& ActionsInterface() = 0;
 
     virtual VideoOutput::IVideoOutput& VideoOutputInterface() = 0;
+
+    /**
+     * @brief Returns instance of Audio interface
+     *
+     * @return Reference to Audio interface
+     */
+    virtual Audio::IAudio& AudioInterface() = 0;
 };
 } // namespace Firebolt

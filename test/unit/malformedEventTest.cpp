@@ -18,6 +18,7 @@
 
 #include "accessibility_impl.h"
 #include "actions_impl.h"
+#include "audio_impl.h"
 #include "device_impl.h"
 #include "display_impl.h"
 #include "fake_subscriptions.h"
@@ -81,6 +82,15 @@ TEST_F(MalformedEventUTest, Actions)
     expectMalformedDropped("Actions.onIntent", nlohmann::json{{"intentId", 1}},
                            nlohmann::json{{"intent", {{"action", "pre-load"}}}, {"intentId", 1}},
                            [&](auto cb) { return impl.subscribeOnIntent(std::move(cb)); });
+}
+
+TEST_F(MalformedEventUTest, Audio)
+{
+    Firebolt::Audio::AudioImpl impl{mockHelper};
+    expectMalformedDropped("Audio.onVolumeChanged", "loud", 75,
+                           [&](auto cb) { return impl.subscribeOnVolumeChanged(std::move(cb)); });
+    expectMalformedDropped("Audio.onMuteChanged", "yes", true,
+                           [&](auto cb) { return impl.subscribeOnMuteChanged(std::move(cb)); });
 }
 
 TEST_F(MalformedEventUTest, Device)

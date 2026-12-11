@@ -64,6 +64,7 @@ TEST_F(AudioCTest, SubscribeOnVolumeChanged)
             cv.notify_one();
         });
 
+    ASSERT_TRUE(id) << toError(id);
     verifyEventSubscription(id);
     triggerEvent("Audio.onVolumeChanged", R"({ "value": 75 })");
 
@@ -87,6 +88,7 @@ TEST_F(AudioCTest, SubscribeOnMuteChanged)
             cv.notify_one();
         });
 
+    ASSERT_TRUE(id) << toError(id);
     verifyEventSubscription(id);
     triggerEvent("Audio.onMuteChanged", R"({ "value": true })");
 

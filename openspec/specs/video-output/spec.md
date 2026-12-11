@@ -6,7 +6,7 @@ Behaviour of the `VideoOutput` module that its contract does not express.
 ## Requirements
 
 ### Requirement: Numbers are also accepted as text
-`refreshRate` and `colorDepth` SHALL accept the platform's value as a number, including a whole number written as a float such as 24.0 or 10.0, and, deliberately, as the same value in text, such as "59.94", for platforms that send text. The value SHALL be in the enum's set, otherwise the client SHALL return `InvalidParams`, and a large integer SHALL NOT wrap into a valid value.
+`refreshRate` and `colorDepth` SHALL accept the platform's value as a number, including a whole number written as a float such as 24.0 or 10.0, and, deliberately, as the same value in text, such as "59.94", for platforms that send text. A refresh rate sent as a number within 0.001 of a defined rate counts as that rate. The value SHALL be in the enum's set, otherwise the client SHALL return `InvalidParams`, and a large integer SHALL NOT wrap into a valid value.
 
 #### Scenario: Refresh rate as text
 - **WHEN** the platform answers `VideoOutput.refreshRate` with "59.94"

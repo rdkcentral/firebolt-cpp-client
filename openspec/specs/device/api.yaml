@@ -8,10 +8,10 @@ types:
   HDRFormat:
     description: Which HDR formats are supported
     fields:
-      hdr10: {type: boolean}
-      hdr10Plus: {type: boolean}
-      dolbyVision: {type: boolean}
-      hlg: {type: boolean}
+      hdr10: {type: boolean, description: Whether HDR10 is supported}
+      hdr10Plus: {type: boolean, description: Whether HDR10+ is supported}
+      dolbyVision: {type: boolean, description: Whether Dolby Vision is supported}
+      hlg: {type: boolean, description: Whether HLG (Hybrid Log-Gamma) is supported}
 methods:
   uid:
     summary: Returns a persistent unique UUID for the current app and device. The UUID is reset when the app or device is reset
@@ -35,7 +35,7 @@ methods:
     result: string
     examples: [{result: BCM72180}]
   hdr:
-    summary: Returns the HDR formats supported by the attached TV or the integral display
+    summary: "Returns the HDR formats supported by the attached TV or the integral display. An OTT or STB device reports the formats that both it and the attached TV (according to its EDID) support; a TV device reports the formats it supports"
     result: HDRFormat
     examples: [{result: {hdr10: true, hdr10Plus: true, dolbyVision: true, hlg: true}}]
   dolbyAtmosExperienceAvailable:
@@ -67,11 +67,11 @@ methods:
     result: string
     examples: [{result: 1.0.0-20240101}]
   name:
-    summary: Returns the device friendly name
+    summary: Returns the device friendly name. Network services (DIAL, Miracast, AirPlay) use it so that other devices can identify this device during discovery
     result: string
     examples: [{result: Living Room TV}]
   brandName:
-    summary: Returns the brand name under which the device was marketed to consumers. Typically also shown on the TV bezel, device label or remote
+    summary: Returns the brand name under which the device was marketed to consumers, or an empty string if not initialized. Typically also shown on the TV bezel, device label or remote
     result: string
     examples: [{result: ""}, {result: Acme}]
 events:

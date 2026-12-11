@@ -8,11 +8,11 @@ types:
     description: "deactivate: deactivate the app if active, typically a user closing it; unload: deactivate if active, then terminate, typically after the app detected an error; killReload: kill the app, then reload it to paused or suspended (by policy); killReactivate: kill the app, reload it, then activate it"
   LifecycleState:
     enum: {initializing: INITIALIZING, active: ACTIVE, paused: PAUSED, suspended: SUSPENDED, hibernated: HIBERNATED, terminating: TERMINATING}
-    description: The first state an app can observe is initializing
+    description: "initializing: starting up, the first state an app can observe; paused: in the foreground but not interactive; active: in the foreground and interactive; suspended: in the background; hibernated: in deep background with reduced resources; terminating: being shut down, the final state"
   StateChange:
     fields:
-      oldState: {type: LifecycleState}
-      newState: {type: LifecycleState}
+      oldState: {type: LifecycleState, description: The state the app moved from}
+      newState: {type: LifecycleState, description: The state the app moved to}
 methods:
   close:
     summary: Requests the platform to deactivate the app, and possibly take further action
@@ -25,6 +25,6 @@ methods:
     examples: [{result: active}]
 events:
   onStateChanged:
-    summary: The platform has transitioned the app to a new lifecycle state. The list always has exactly one item
+    summary: "The platform has transitioned the app to a new lifecycle state. The app stays in initializing until it subscribes. The list always has exactly one item. Valid transitions: initializing to paused or suspended; paused to active or suspended; active to paused; suspended to paused or hibernated; hibernated to suspended; any state to terminating"
     payload: "array<StateChange>"
     examples: [{payload: [{oldState: initializing, newState: active}]}]

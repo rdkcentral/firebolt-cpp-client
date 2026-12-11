@@ -19,6 +19,7 @@
 #include "accessibilityDemo.h"
 #include "actionsDemo.h"
 #include "advertisingDemo.h"
+#include "audioDemo.h"
 #include "deviceDemo.h"
 #include "discoveryDemo.h"
 #include "displayDemo.h"
@@ -160,6 +161,7 @@ int main(int argc, char** argv)
     interfaces.emplace_back(std::make_unique<AccessibilityDemo>());
     interfaces.emplace_back(std::make_unique<ActionsDemo>());
     interfaces.emplace_back(std::make_unique<AdvertisingDemo>());
+    interfaces.emplace_back(std::make_unique<AudioDemo>());
     interfaces.emplace_back(std::make_unique<DeviceDemo>());
     interfaces.emplace_back(std::make_unique<DiscoveryDemo>());
     interfaces.emplace_back(std::make_unique<DisplayDemo>());

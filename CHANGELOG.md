@@ -1,3 +1,34 @@
+## [0.8.0](https://github.com/rdkcentral/firebolt-cpp-client/compare/v0.7.1...v0.8.0)
+
+### Added
+- New APIs
+  - `Audio.volume` and `Audio.mute` getters, with `onVolumeChanged` and `onMuteChanged` events
+  - `Device.brandName`
+  - `Display.connected` getter and `onConnectedChanged` event
+- After the app is resumed from hibernation, a missed state change is delivered once to `Lifecycle.onStateChanged` subscribers
+- `build.sh` and `run-unit-tests.sh` options `--transport-src` and `--transport-root`, to build against a chosen transport
+
+### Changed
+- Updated Firebolt C++ Transport dependency to `v1.1.14`, which is now also the minimum version required to build
+- Calls that return no value (such as `Metrics.*`, `Lifecycle.close` and `Discovery.watchedV2`) now wait for the platform reply and return its error
+- **Breaking**: Such calls made from the connection callback now block until the timeout and return `Error::Timedout`, although the platform still receives them; make them from another thread
+- `Connect()` and `Disconnect()` return `Error::General` when called from an event callback (`Disconnect()` also from the connection callback); call them from another thread
+- **Breaking**: Invalid arguments now return `Error::InvalidParams` without calling the platform:
+  - `Discovery.watched` and `watchedV2`: empty `entityId`, or negative or non-finite `progress`; `watchedV2` also requires `watchedOn` as `YYYY-MM-DDThh:mm:ss.sssZ`
+  - `Metrics`: `event` with a `schema` that is not a URI or `data` that is not JSON, NaN or infinite seek and rate values, unknown `ErrorType`
+  - `Lifecycle.close`: unknown `CloseType`
+  - `SpeechSynthesis.speak`, `TextToSpeech.speak` and `listVoices`: malformed language tag, or volume, rate or pitch out of range
+- **Breaking**: Invalid platform data is now rejected (calls return `Error::InvalidParams`, events are dropped): negative, fractional or too large unsigned numbers, unknown `ifa_type`, `lmt` or `speechstate` values, and `voices` that is not a list
+- **Breaking**: `IFireboltAccessor`, `IDevice` and `IDisplay` have new pure virtual methods, which custom implementations and mocks must add
+- **Breaking**: Removed the unused `TextToSpeech::SpeechRate` enum
+- `Discovery.watched` is deprecated; use `watchedV2`
+- `find_package(FireboltClient)` now finds `FireboltTransport` itself
+- `BUILD_WITH_INSTALLED_TRANSPORT` is now `OFF` unless a transport root is given
+
+### Fixed
+- `TextToSpeech.speak` sent the call sign as `callSign`, which the platform ignored; it now sends `callsign`
+- `VideoOutput.colorDepth` accepts whole numbers sent as decimals (such as `10.0`)
+
 ## [0.7.1](https://github.com/rdkcentral/firebolt-cpp-client/compare/v0.7.0...v0.7.1)
 
 ### Added

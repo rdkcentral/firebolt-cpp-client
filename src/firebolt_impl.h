@@ -21,6 +21,7 @@
 #include "accessibility_impl.h"
 #include "actions_impl.h"
 #include "advertising_impl.h"
+#include "audio_impl.h"
 #include "device_impl.h"
 #include "discovery_impl.h"
 #include "display_impl.h"
@@ -47,6 +48,7 @@ public:
           accessibility_(helper),
           advertising_(helper),
           actions_(helper),
+          audio_(helper),
           device_(helper),
           discovery_(helper),
           display_(helper),
@@ -90,6 +92,7 @@ public:
 
     Accessibility::IAccessibility& AccessibilityInterface() override { return accessibility_; }
     Advertising::IAdvertising& AdvertisingInterface() override { return advertising_; }
+    Audio::IAudio& AudioInterface() override { return audio_; }
     Device::IDevice& DeviceInterface() override { return device_; }
     Discovery::IDiscovery& DiscoveryInterface() override { return discovery_; }
     Display::IDisplay& DisplayInterface() override { return display_; }
@@ -109,6 +112,7 @@ private:
     {
         accessibility_.unsubscribeAll();
         actions_.unsubscribeAll();
+        audio_.unsubscribeAll();
         device_.unsubscribeAll();
         lifecycle_.unsubscribeAll();
         localization_.unsubscribeAll();
@@ -124,6 +128,7 @@ private:
     Accessibility::AccessibilityImpl accessibility_;
     Advertising::AdvertisingImpl advertising_;
     Actions::ActionsImpl actions_;
+    Audio::AudioImpl audio_;
     Device::DeviceImpl device_;
     Discovery::DiscoveryImpl discovery_;
     Display::DisplayImpl display_;

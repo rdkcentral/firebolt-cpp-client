@@ -26,17 +26,23 @@
 namespace Firebolt::Accessibility
 {
 
+/**
+ * @brief The closed captions settings of the device
+ */
 struct ClosedCaptionsSettings
 {
-    bool enabled;
-    std::vector<std::string> preferredLanguages;
+    bool enabled;                                ///< Whether closed captions are enabled by default
+    std::vector<std::string> preferredLanguages; ///< ISO 639-2/B codes, most preferred first; [] if not initialized
 };
 
+/**
+ * @brief The voice guidance settings of the device
+ */
 struct VoiceGuidanceSettings
 {
-    bool enabled;
-    double rate;
-    bool navigationHints;
+    bool enabled;         ///< Whether voice guidance is enabled by default
+    double rate;          ///< Speech rate, 0.1 to 10; 1 is the normal rate
+    bool navigationHints; ///< Whether voice guidance includes additional navigation hints
 };
 
 class IAccessibility
@@ -65,6 +71,13 @@ public:
      */
     [[nodiscard]] virtual Result<ClosedCaptionsSettings> closedCaptionsSettings() const = 0;
 
+    /**
+     * @brief Subscribe to closed captions settings changes
+     *
+     * @param notification : The callback function, which will be called with the new setting
+     *
+     * @retval SubscriptionId or error
+     */
     virtual Result<SubscriptionId>
     subscribeOnClosedCaptionsSettingsChanged(std::function<void(const ClosedCaptionsSettings&)>&& notification) = 0;
 
@@ -75,6 +88,13 @@ public:
      */
     [[nodiscard]] virtual Result<bool> highContrastUI() const = 0;
 
+    /**
+     * @brief Subscribe to high contrast UI setting changes
+     *
+     * @param notification : The callback function, which will be called with the new setting
+     *
+     * @retval SubscriptionId or error
+     */
     virtual Result<SubscriptionId> subscribeOnHighContrastUIChanged(std::function<void(bool)>&& notification) = 0;
 
     /**
@@ -83,6 +103,13 @@ public:
      */
     [[nodiscard]] virtual Result<VoiceGuidanceSettings> voiceGuidanceSettings() const = 0;
 
+    /**
+     * @brief Subscribe to voice guidance settings changes
+     *
+     * @param notification : The callback function, which will be called with the new setting
+     *
+     * @retval SubscriptionId or error
+     */
     virtual Result<SubscriptionId>
     subscribeOnVoiceGuidanceSettingsChanged(std::function<void(const VoiceGuidanceSettings&)>&& notification) = 0;
 

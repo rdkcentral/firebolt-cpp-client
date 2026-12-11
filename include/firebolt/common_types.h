@@ -20,10 +20,13 @@
 
 namespace Firebolt
 {
+/**
+ * @brief The age group to which content is directed
+ */
 enum class AgePolicy
 {
-    ADULT,
-    CHILD,
-    TEEN,
+    ADULT, ///< Adults ("app:adult")
+    CHILD, ///< Children ("app:child")
+    TEEN,  ///< Teenagers ("app:teen")
 };
 } // namespace Firebolt

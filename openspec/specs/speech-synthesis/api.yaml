@@ -21,7 +21,7 @@ types:
     description: "What happened to an utterance. synthesisStarting: text to audio conversion is being started; playbackStarting: audio playback is being started; paused: paused while playing; resumed: resumed after being paused while playing; completed: completed successfully; interrupted: stopped by a call to speak or cancel; networkFailed: the voice synthesis backend could not be contacted; synthesisFailed: some or all of it could not be synthesized; playbackFailed: some or all of it could not be played"
   UtteranceEvent:
     fields:
-      utteranceId: {type: unsigned, description: The utterance, as returned by `speak`}
+      utteranceId: {type: unsigned, description: "The utterance, as returned by `speak`"}
       event: {type: UtteranceEventEnum, description: What happened to it}
 methods:
   speak:
@@ -47,19 +47,19 @@ methods:
   cancel:
     summary: "Stops an utterance: playing audio is stopped, and a synthesizing or paused utterance is not played. Raises `interrupted` in those states. No error for any utterance state, also when it has finished"
     params:
-      utteranceId: {type: unsigned, description: The utterance, as returned by `speak`}
+      utteranceId: {type: unsigned, description: "The utterance, as returned by `speak`"}
     errors: [-50130]
     examples: [{params: {utteranceId: 1}}]
   pause:
     summary: "Pauses an utterance: playing audio is stopped, and playback of a synthesizing utterance is prevented. Raises `paused` in those states. No error for any utterance state, also when it has finished"
     params:
-      utteranceId: {type: unsigned, description: The utterance, as returned by `speak`}
+      utteranceId: {type: unsigned, description: "The utterance, as returned by `speak`"}
     errors: [-50130]
     examples: [{params: {utteranceId: 1}}]
   resume:
     summary: "Resumes an utterance: paused audio resumes, a synthesizing utterance will be played, a playing one is unchanged. Raises `resumed` if it had been paused while playing. No error for any utterance state, also when it has finished. Requires focus"
     params:
-      utteranceId: {type: unsigned, description: The utterance, as returned by `speak`}
+      utteranceId: {type: unsigned, description: "The utterance, as returned by `speak`"}
     errors: [-50110, -50130]
     examples: [{params: {utteranceId: 1}}]
 events:

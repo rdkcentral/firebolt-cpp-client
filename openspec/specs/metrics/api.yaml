@@ -4,7 +4,7 @@ description: Sending metrics events to the platform. No call returns a value.
 types:
   ErrorType:
     enum: {network: Network, media: Media, restriction: Restriction, entitlement: Entitlement, other: Other}
-    description: The kind of error that occurred in the app
+    description: "The kind of error that occurred in the app. network: network-related; media: media playback; restriction: content restriction; entitlement: content entitlement or authorization; other: any other error"
 methods:
   ready:
     summary: Informs the platform that the app is minimally usable
@@ -96,8 +96,8 @@ methods:
     params:
       entityId: {type: string, description: Entity ID of the media}
       bitrate: {type: unsigned, description: The new bitrate in kbps}
-      width: {type: unsigned, description: The new resolution width}
-      height: {type: unsigned, description: The new resolution height}
+      width: {type: unsigned, description: The new resolution width in pixels}
+      height: {type: unsigned, description: The new resolution height in pixels}
       profile: {type: string, optional: true, description: "A description of the new profile, for example HDR"}
       agePolicy: {type: Common.AgePolicy, optional: true}
     examples: [{params: {entityId: "345", bitrate: 5000, width: 1920, height: 1080, profile: HDR+}}]

@@ -30,22 +30,22 @@ namespace Firebolt::Device
  */
 enum class DeviceClass
 {
-    STB, // with tuner/demod, no integrated display
-    OTT, // no tuner/demod, no integrated display
-    TV,  // possibly tuner/demod, with integrated display
+    STB, ///< With tuner/demod, no integrated display
+    OTT, ///< No tuner/demod, no integrated display
+    TV,  ///< Possibly tuner/demod, with integrated display
 };
 
 // Types
 
 /**
- * @brief The type of HDR format
+ * @brief Which HDR formats are supported
  */
 struct HDRFormat
 {
-    bool hdr10;
-    bool hdr10Plus;
-    bool dolbyVision;
-    bool hlg;
+    bool hdr10;       ///< HDR10
+    bool hdr10Plus;   ///< HDR10+
+    bool dolbyVision; ///< Dolby Vision
+    bool hlg;         ///< HLG (Hybrid Log-Gamma)
 };
 
 class IDevice
@@ -68,7 +68,7 @@ public:
     [[nodiscard]] virtual Result<DeviceClass> deviceClass() const = 0;
 
     /**
-     * @brief Get the operating system name
+     * @brief Get the operating system name as defined by the operator
      *
      * @retval The OS name string or error
      */
@@ -84,7 +84,7 @@ public:
     [[nodiscard]] virtual Result<void> setOsName(const std::string& osName) = 0;
 
     /**
-     * @brief Get the operating system version
+     * @brief Get the operating system version as defined by the operator
      *
      * @retval The OS version string or error
      */
@@ -108,6 +108,9 @@ public:
 
     /**
      * @brief Returns the HDR standards that are supported by the attached TV or the integral display
+     *
+     * An OTT or STB device reports the formats that both it and the attached TV (according to its EDID) support;
+     * a TV device reports the formats it supports.
      *
      * @retval The HDR format capabilities or error
      */
@@ -158,9 +161,10 @@ public:
     virtual void unsubscribeAll() = 0;
 
     /**
-     * @brief Returns whether Dolby Atmos experience is available on the device
+     * @brief Returns whether the user would get a Dolby Atmos experience if a Dolby Atmos track were played at this
+     *        time
      *
-     * @retval True if Dolby Atmos experience is available, or error
+     * @retval True if so, false if not, or error
      */
     [[nodiscard]] virtual Result<bool> dolbyAtmosExperienceAvailable() const = 0;
 
@@ -174,6 +178,9 @@ public:
 
     /**
      * @brief Returns the device friendly name
+     *
+     * Network services (DIAL, Miracast, AirPlay) use it so that other devices can identify this device during
+     * discovery.
      *
      * @retval The device name string or error
      */
@@ -189,7 +196,9 @@ public:
     /**
      * @brief Returns the brand name under which the device was marketed to consumers
      *
-     * @retval The brand name string or error
+     * Typically also shown on the TV bezel, device label or remote.
+     *
+     * @retval The brand name string, "" if not initialized, or error
      */
     [[nodiscard]] virtual Result<std::string> brandName() const = 0;
 };

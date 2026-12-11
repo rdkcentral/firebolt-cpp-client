@@ -68,6 +68,11 @@ public:
      *        This method is asynchronous and the user is expected to wait for the OnConnectionChanged callback
      *        to report successful connection before calling APIs methods
      *
+     * @note  Returns Error::General if called from an event callback.
+     *
+     * @note  Do not call APIs from the connection status listener: their reply cannot be read until it returns, so
+     *        they fail with Error::Timedout. Signal another thread instead.
+     *
      * @param config   : Configuration parameters
      * @param listener : Connection status listener
      *
@@ -77,6 +82,9 @@ public:
 
     /**
      * @brief Disconnects from the Websocket endpoint.
+     *
+     * Removes all subscriptions. Called from an event or connection callback, it returns Error::General and the
+     * connection stays open.
      *
      * @return Firebolt::Error
      */
@@ -160,7 +168,7 @@ public:
     virtual Stats::IStats& StatsInterface() = 0;
 
     /**
-     * @brief Returns instance of TextToSpeech interface
+     * @brief Returns instance of TextToSpeech interface (deprecated; use SpeechSynthesisInterface)
      *
      * @return Reference to TextToSpeech interface
      */
@@ -180,6 +188,11 @@ public:
      */
     virtual Actions::IActions& ActionsInterface() = 0;
 
+    /**
+     * @brief Returns instance of VideoOutput interface
+     *
+     * @return Reference to VideoOutput interface
+     */
     virtual VideoOutput::IVideoOutput& VideoOutputInterface() = 0;
 
     /**

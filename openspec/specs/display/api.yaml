@@ -4,8 +4,8 @@ description: Details of the connected or integral display. An OTT or STB device 
 types:
   DisplaySize:
     fields:
-      width: {type: unsigned}
-      height: {type: unsigned}
+      width: {type: unsigned, description: "Width: centimeters from `size`, pixels from `maxResolution`"}
+      height: {type: unsigned, description: "Height: centimeters from `size`, pixels from `maxResolution`"}
 methods:
   connected:
     summary: Returns whether the device is connected to an external or integrated display. An OTT or STB device reports whether a TV is connected over HDMI (hot plug detect); a TV device always reports true. Most apps should use VideoOutput.hdcp for display connectivity

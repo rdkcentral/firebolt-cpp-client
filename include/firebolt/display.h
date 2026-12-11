@@ -25,6 +25,9 @@ namespace Firebolt::Display
 {
 // Enums
 
+/**
+ * @brief Width and height of a display: centimeters from size(), pixels from maxResolution()
+ */
 struct DisplaySize
 {
     uint32_t width;
@@ -71,7 +74,7 @@ public:
         55" - 123, 71
         65" - 145, 83
      *
-     * @retval The class property or error
+     * @retval The display size (width and height in centimeters) or error
      */
     [[nodiscard]] virtual Result<DisplaySize> size() const = 0;
 

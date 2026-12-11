@@ -149,6 +149,24 @@ TEST_F(AudioUTest, SubscribeOnMuteChanged)
     EXPECT_EQ(received, (std::vector<bool>{true, false}));
 
     ASSERT_TRUE(audioImpl_.unsubscribe(*id));
+    fake_.emit("Audio.onMuteChanged", true);
+    EXPECT_EQ(received.size(), 2U);
+}
+
+TEST_F(AudioUTest, SubscribePassesThroughWrongDeviceClass)
+{
+    EXPECT_CALL(mockHelper, subscribe(_, _, _, _))
+        .Times(2)
+        .WillRepeatedly(Invoke([](void*, const std::string&, std::any&&, void (*)(void*, const nlohmann::json&))
+                               { return Firebolt::Result<Firebolt::SubscriptionId>{wrongDeviceClass}; }));
+
+    auto volume = audioImpl_.subscribeOnVolumeChanged([](uint32_t) {});
+    ASSERT_FALSE(volume);
+    EXPECT_EQ(volume.error(), wrongDeviceClass);
+
+    auto mute = audioImpl_.subscribeOnMuteChanged([](bool) {});
+    ASSERT_FALSE(mute);
+    EXPECT_EQ(mute.error(), wrongDeviceClass);
 }
 
 TEST_F(AudioUTest, UnsubscribeAllRemovesBothSubscriptions)

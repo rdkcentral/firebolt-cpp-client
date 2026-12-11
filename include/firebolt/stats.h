@@ -22,12 +22,15 @@
 
 namespace Firebolt::Stats
 {
+/**
+ * @brief Memory usage of the container, in bytes
+ */
 struct MemoryInfo
 {
-    uint64_t userMemoryUsed;
-    uint64_t userMemoryLimit;
-    uint64_t gpuMemoryUsed;
-    uint64_t gpuMemoryLimit;
+    uint64_t userMemoryUsed;  ///< User memory currently used
+    uint64_t userMemoryLimit; ///< Maximum user memory available
+    uint64_t gpuMemoryUsed;   ///< GPU memory currently used
+    uint64_t gpuMemoryLimit;  ///< Maximum GPU memory available
 };
 
 class IStats

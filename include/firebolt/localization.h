@@ -31,9 +31,9 @@ public:
     virtual ~ILocalization() = default;
 
     /**
-     * @brief Get the ISO 3166-1 alpha-2 code for the country device is located in.
+     * @brief Get the ISO 3166-1 alpha-2 code for the country the device is located in, for example US, CA, GB or BE
      *
-     * @retval The device country code or error
+     * @retval The device country code, "" if not initialized, or error
      */
     [[nodiscard]] virtual Result<std::string> country() const = 0;
 
@@ -41,19 +41,19 @@ public:
      * @brief A list of zero or more languages in order of decreasing preference.  Typically two languages are present.
      * A language may be repeated in the list
      *
-     * @retval The preferred audio languages or error
+     * @retval The preferred audio languages as ISO 639-2/B codes, [] if not initialized, or error
      */
     [[nodiscard]] virtual Result<std::vector<std::string>> preferredAudioLanguages() const = 0;
 
     /**
      * @brief The presentation language of the device, in BCP 47, e.g. en-US
      *
-     * @retval The preferred audio languages or error
+     * @retval The presentation language, "" if not initialized, or error
      */
     [[nodiscard]] virtual Result<std::string> presentationLanguage() const = 0;
 
     /**
-     * @brief Get the IANA timezone of the device.
+     * @brief Get the IANA time zone of the device, for example America/New_York
      *
      * @retval The device timezone or error
      */

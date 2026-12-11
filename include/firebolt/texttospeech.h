@@ -26,12 +26,15 @@
 
 namespace Firebolt::TextToSpeech
 {
+/**
+ * @brief State of a speech request
+ */
 enum class SpeechState
 {
-    PENDING = 0,
-    IN_PROGRESS = 1,
-    PAUSED = 2,
-    NOT_FOUND = 3,
+    PENDING = 0,     ///< Waiting to be spoken
+    IN_PROGRESS = 1, ///< Being spoken
+    PAUSED = 2,      ///< Paused
+    NOT_FOUND = 3,   ///< No speech with that ID
 };
 
 // Types
@@ -41,37 +44,57 @@ enum class SpeechState
 using TTSStatus = uint32_t;
 using SpeechId = uint32_t;
 
+/**
+ * @brief Result of pause, resume and cancel
+ */
 struct TTSStatusResponse
 {
-    TTSStatus ttsStatus;
-    bool success;
+    TTSStatus ttsStatus; ///< Judge the call by this value, not by success
+    bool success;        ///< Do not rely on it; use ttsStatus
 };
 
+/**
+ * @brief Payload of every TextToSpeech event
+ */
 struct SpeechIdEvent
 {
-    SpeechId speechId;
+    SpeechId speechId; ///< The speech request, as returned by speak()
 };
 
+/**
+ * @brief Result of listVoices
+ */
 struct ListVoicesResponse
 {
-    TTSStatus ttsStatus;
-    std::vector<std::string> voices;
+    TTSStatus ttsStatus;             ///< Judge the call by this value
+    std::vector<std::string> voices; ///< Names of the voices, for example ava
 };
 
+/**
+ * @brief Result of speak
+ */
 struct SpeechResponse
 {
-    SpeechId speechId;
-    TTSStatus ttsStatus;
-    bool success;
+    SpeechId speechId;   ///< Identifies this speech request
+    TTSStatus ttsStatus; ///< Judge the call by this value, not by success
+    bool success;        ///< Do not rely on it; use ttsStatus
 };
 
+/**
+ * @brief Result of getSpeechState
+ */
 struct SpeechStateResponse
 {
-    SpeechState speechState;
-    TTSStatus ttsStatus;
-    bool success;
+    SpeechState speechState; ///< State of the speech request
+    TTSStatus ttsStatus;     ///< Judge the call by this value, not by success
+    bool success;            ///< Do not rely on it; use ttsStatus
 };
 
+/**
+ * @brief Text to speech
+ *
+ * @note Deprecated since Firebolt 9; use SpeechSynthesis::ISpeechSynthesis
+ */
 class ITextToSpeech
 {
 public:
@@ -87,7 +110,8 @@ public:
     [[nodiscard]] virtual Result<ListVoicesResponse> listVoices(const std::string& language) const = 0;
 
     /**
-     * @brief Speak the uttered text using the TTS engine
+     * @brief Speak the uttered text using the TTS engine. It is spoken immediately and any ongoing speech is
+     *        interrupted
      *
      * @param[in] text : Plain text or a well-formed SSML document to be converted to speech
      * @param[in] callsign : Optional application call sign. Required if setACL was called before speak.
@@ -105,7 +129,7 @@ public:
           std::optional<std::string> volume = std::nullopt, std::optional<std::string> rate = std::nullopt,
           std::optional<std::string> pitch = std::nullopt) const = 0;
     /**
-     * @brief Pauses the speech for given speech id
+     * @brief Pauses the speech for given speech id. Raises onSpeechPause; does nothing if already paused
      *
      * @param[in] speechId : Identifier for the speech call
      *
@@ -114,7 +138,7 @@ public:
     [[nodiscard]] virtual Result<TTSStatusResponse> pause(SpeechId speechId) const = 0;
 
     /**
-     * @brief Resumes the speech for given speech id
+     * @brief Resumes the speech for given speech id. Raises onSpeechResume; does nothing if not paused
      *
      * @param[in] speechId : Identifier for the speech call
      *
@@ -123,7 +147,7 @@ public:
     [[nodiscard]] virtual Result<TTSStatusResponse> resume(SpeechId speechId) const = 0;
 
     /**
-     * @brief Cancels the speech for given speech id
+     * @brief Cancels the speech for given speech id. Raises onSpeechInterrupted if it was being spoken
      *
      * @param[in] speechId : Identifier for the speech call
      *

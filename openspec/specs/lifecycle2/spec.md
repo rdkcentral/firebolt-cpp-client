@@ -1,7 +1,7 @@
 # lifecycle2 Specification
 
 ## Purpose
-Behaviour of the `Lifecycle` interface (wire module `Lifecycle2`) beyond its contract: close type checking, and the client's own reconciliation of the lifecycle state after the connection resumes.
+Behaviour of the `Lifecycle` interface (wire module `Lifecycle2`) beyond its contract: close type checking, and the client's own reconciliation of the lifecycle state after the app process resumes from a stop.
 
 ## Requirements
 
@@ -17,22 +17,22 @@ Behaviour of the `Lifecycle` interface (wire module `Lifecycle2`) beyond its con
 - **THEN** the caller receives `InvalidParams` and no request is sent
 
 ### Requirement: Reconcile after resume
-When the connection resumes, and at least one subscription exists, and a state was already delivered, the client SHALL read the current state. If it differs from the last delivered state, the client SHALL deliver one `StateChange` from the last delivered state to the current state to every subscriber, once.
+When the transport reports a resume (the app process was stopped, for example hibernated, and runs again on the same connection), and at least one subscription exists, and a state was already delivered, the client SHALL read the current state. Reconnecting after a dropped connection is not a resume. If it differs from the last delivered state, the client SHALL deliver one `StateChange` from the last delivered state to the current state to every subscriber, once.
 
-#### Scenario: State changed while disconnected
-- **WHEN** the last delivered state was ACTIVE, the connection resumes and the platform reports SUSPENDED
+#### Scenario: State changed while stopped
+- **WHEN** the last delivered state was ACTIVE, the app resumes and the platform reports SUSPENDED
 - **THEN** every subscriber receives one change from ACTIVE to SUSPENDED
 
 #### Scenario: State unchanged
-- **WHEN** the connection resumes and the platform reports the last delivered state
+- **WHEN** the app resumes and the platform reports the last delivered state
 - **THEN** nothing is delivered
 
 #### Scenario: Nothing to reconcile
-- **WHEN** the connection resumes and there are no subscribers, or no state has been delivered yet
+- **WHEN** the app resumes and there are no subscribers, or no state has been delivered yet
 - **THEN** no state request is made
 
 #### Scenario: State read fails
-- **WHEN** the connection resumes and reading the state returns an error
+- **WHEN** the app resumes and reading the state returns an error
 - **THEN** nothing is delivered and the last delivered state is kept
 
 ### Requirement: No duplicate after reconcile
@@ -47,7 +47,7 @@ When the platform later sends the transition that the client already delivered d
 - **THEN** both changes are delivered
 
 ### Requirement: Callback and unsubscribe safety
-An exception thrown by one subscriber's callback SHALL NOT stop delivery to the other subscribers, and a warning SHALL be logged. A callback SHALL be able to wait for another thread that is unsubscribing without deadlock. After `unsubscribe` or `unsubscribeAll`, removed subscribers SHALL NOT be called and the reconcile state SHALL be cleared.
+An exception thrown by one subscriber's callback SHALL NOT stop delivery to the other subscribers, and a warning SHALL be logged. A callback SHALL be able to wait for another thread that is unsubscribing without deadlock. After `unsubscribe` or `unsubscribeAll`, removed subscribers SHALL NOT be called, and when none remain the reconcile state SHALL be cleared.
 
 #### Scenario: Callback throws
 - **WHEN** one subscriber's callback throws during delivery

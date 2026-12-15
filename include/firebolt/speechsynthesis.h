@@ -25,32 +25,41 @@
 #include <vector>
 namespace Firebolt::SpeechSynthesis
 {
+/**
+ * @brief A voice of the speech synthesis engine
+ */
 struct Voice
 {
-    std::string name;
-    std::string lang;
-    bool _default;
+    std::string name; ///< Human-readable name of the voice
+    std::string lang; ///< Language of the voice, BCP 47
+    bool _default;    ///< Whether this is the default voice for its language
 };
 
+/**
+ * @brief What happened to an utterance
+ */
 enum class UtteranceEventEnum
 {
-    synthesisStarting,
-    playbackStarting,
-    paused,
-    resumed,
-    completed,
-    interrupted,
-    networkFailed,
-    synthesisFailed,
-    playbackFailed
+    synthesisStarting, ///< Text to audio conversion is being started
+    playbackStarting,  ///< Audio playback is being started
+    paused,            ///< Paused while playing
+    resumed,           ///< Resumed after being paused while playing
+    completed,         ///< Completed successfully
+    interrupted,       ///< Stopped by a call to speak() or cancel()
+    networkFailed,     ///< The voice synthesis backend could not be contacted
+    synthesisFailed,   ///< Some or all of the utterance could not be synthesized
+    playbackFailed     ///< Some or all of the utterance could not be played
 };
 
 using UtteranceId = std::uint32_t;
 
+/**
+ * @brief An event of one utterance
+ */
 struct UtteranceEvent
 {
-    UtteranceId utteranceId;
-    UtteranceEventEnum event;
+    UtteranceId utteranceId;  ///< The utterance, as returned by speak()
+    UtteranceEventEnum event; ///< What happened to it
 };
 
 class ISpeechSynthesis

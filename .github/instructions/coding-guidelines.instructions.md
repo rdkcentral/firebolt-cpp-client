@@ -50,8 +50,8 @@ The codebase has exactly three conceptual layers. Do not collapse or skip layers
 | JSON deserialization | `src/json_types/<module>.h` | Wire format ↔ native type adapters; never exposed publicly |
 
 **Current practice (confirmed across all existing modules):**
-- There are 15 modules: accessibility, actions, advertising, device, discovery, display, lifecycle, localization, metrics, network, presentation, speechsynthesis, stats, texttospeech, videooutput.
-- Every module has exactly one interface (`I<Module>`), one impl (`<Module>Impl`), and zero or more JSON type adapters. Four modules (discovery, localization, network, presentation) have no `json_types/` file; they use primitive-type helpers (`Firebolt::JSON::String`, `Boolean`, `Unsigned`) directly. `src/json_types/common.h` holds cross-module shared types and is not a module.
+- There are 16 modules: accessibility, actions, advertising, audio, device, discovery, display, lifecycle, localization, metrics, network, presentation, speechsynthesis, stats, texttospeech, videooutput.
+- Every module has exactly one interface (`I<Module>`), one impl (`<Module>Impl`), and zero or more JSON type adapters. Five modules (audio, discovery, localization, network, presentation) have no `json_types/` file; they use primitive-type helpers (`Firebolt::JSON::String`, `Boolean`, `Unsigned`, or `JsonData::StrictUnsigned` from `common.h`) directly. `src/json_types/common.h` holds cross-module shared types and is not a module.
 - The singleton entry point is `Firebolt::IFireboltAccessor::Instance()`, implemented in `src/firebolt.cpp` as a Meyers singleton over `FireboltAccessorImpl`.
 
 **Anti-patterns:**
@@ -67,8 +67,7 @@ Every new module must be wired into `src/firebolt.cpp`:
 3. Accessor method returning `Module::IModule&` override.
 4. `unsubscribeAll()` call in the private `unsubscribeAll()` helper — **only if the module supports subscriptions** (i.e., the interface exposes any `subscribeOn*` methods).
 
-Currently 11 modules are cleaned up there: accessibility, actions, device, display, lifecycle, localization, network, presentation, texttospeech, videooutput, speechsynthesis. Advertising, discovery, metrics, and stats have no subscriptions and are intentionally absent. When you add the first subscription to a module, add it to this helper in the same change.
-
+Currently 12 modules are cleaned up there: accessibility, actions, audio, device, display, lifecycle, localization, network, presentation, texttospeech, videooutput, speechsynthesis. Advertising, discovery, metrics, and stats have no subscriptions and are intentionally absent. When you add the first subscription to a module, add it to this helper in the same change.
 Reference: `src/firebolt.cpp` (`FireboltAccessorImpl` ctor initializer list and `unsubscribeAll()`).
 
 ### 1.3 API-Facing Change Discipline
@@ -78,7 +77,7 @@ When making an API-facing change — adding or modifying an interface method, ch
 2. `src/<module>_impl.h` and `src/<module>_impl.cpp` (and `src/json_types/<module>.h` if the payload is a struct/enum)
 3. `test/unit/<module>Test.cpp` and `test/component/<module>Test.cpp`
 4. The relevant OpenRPC test fixture — method, schema, and examples used by component tests. Keep it consistent with the specification; it is not an API authority.
-5. `test/api_test_app/apis/<module>Demo.{h,cpp}` — where a demo exists for the module. Demos currently exist for accessibility, actions, advertising, device, discovery, display, lifecycle, localization, metrics, network, presentation, stats, texttospeech; none for speechsynthesis or videooutput.
+5. `test/api_test_app/apis/<module>Demo.{h,cpp}` — where a demo exists for the module. Demos currently exist for accessibility, actions, advertising, audio, device, discovery, display, lifecycle, localization, metrics, network, presentation, stats, texttospeech; none for speechsynthesis or videooutput.
 
 Never leave the layers out of sync after a commit. A compile-passing diff that omits a test update or fixture update is incomplete.
 
@@ -159,7 +158,7 @@ After the change, run `./run-unit-tests.sh`, `./run-component-tests-local.sh`, a
 ### 3.1 Header Guards
 
 **Current practice:**
-- Most headers (13 of 15 modules' interface and impl headers, and most `json_types/`): use `#pragma once`.
+- Most headers (14 of 16 modules' interface and impl headers, and most `json_types/`): use `#pragma once`.
 - The `actions` and `videooutput` modules use `#ifndef FIREBOLT_<NAME>_H` / `#define` / `#endif` guards in their interface, impl, and json_types headers (e.g., `include/firebolt/actions.h`, `src/actions_impl.h`, `src/json_types/videooutput.h`). See §12 for provenance.
 - Do not mix both guards in the same file. Two files currently do: `src/json_types/actions.h` and `src/videooutput_impl.h` carry both `#pragma once` and `#ifndef`. Cleanup: keep one.
 
@@ -218,7 +217,7 @@ private:
 
 ### 4.2 Deleted Copy Operations
 
-**Current practice:** Copy constructor and copy assignment operator are explicitly deleted in **all** 15 `*Impl` classes and in `FireboltAccessorImpl` in `src/firebolt.cpp`. This is mandatory.
+**Current practice:** Copy constructor and copy assignment operator are explicitly deleted in **all** 16 `*Impl` classes and in `FireboltAccessorImpl` in `src/firebolt.cpp`. This is mandatory.
 
 ### 4.3 Move Operations
 
@@ -231,7 +230,7 @@ ClassName& operator=(ClassName&&) = delete;
 
 **Rationale:** These classes hold a non-reassignable reference member (`helper_`) and, where applicable, a `SubscriptionManager`. A compiler-generated move would leave the source object with a dangling reference or corrupted subscription state. Explicit deletion makes the intent clear and prevents accidental moves at call sites.
 
-**Cleanup to fix:** None of the 15 `*Impl` classes nor `FireboltAccessorImpl` currently deletes move operations. Add the two deleted move declarations to every `src/*_impl.h` and to `FireboltAccessorImpl` in `src/firebolt.cpp`. New and modified `*Impl` classes must include them.
+**Cleanup to fix:** None of the 15 older `*Impl` classes (all but `AudioImpl`) nor `FireboltAccessorImpl` currently deletes move operations. Add the two deleted move declarations to every `src/*_impl.h` and to `FireboltAccessorImpl` in `src/firebolt.cpp`. New and modified `*Impl` classes must include them.
 
 ### 4.4 Destructor
 
@@ -609,7 +608,7 @@ The following items are inferred from code patterns where no explicit policy doc
 
 | ID | Assumption |
 |---|---|
-| A-1 | `FIREBOLT_LOG_*` macros come from `FireboltTransport`. Individual module impls intentionally omit logging — inferred from the absence of any logging in all 15 `*_impl.cpp` files. |
+| A-1 | `FIREBOLT_LOG_*` macros come from `FireboltTransport`. Individual module impls intentionally omit logging — inferred from the absence of any logging in all 16 `*_impl.cpp` files. |
 | A-2 | The `using namespace Firebolt::Helpers;` pattern in `stats_impl.cpp` and `lifecycle_impl.cpp` is incidental rather than policy — inferred from its absence in the other 13 impl files. |
 | A-3 | The non-`explicit` constructors of `StatsImpl`, `LifecycleImpl`, and `LocalizationImpl`, and the out-of-line empty destructors of `StatsImpl` and `LifecycleImpl`, are legacy remnants. All other impls use `explicit` and `= default`. Locations: `src/stats_impl.h`, `src/lifecycle_impl.h`, `src/localization_impl.h`. |
 | A-4 | TextToSpeech event wire names are camelCase (`onWillSpeak`, `onSpeechStart`, ...) as used in `src/texttospeech_impl.cpp` and `the-spec/firebolt-open-rpc.json`. Commit `89cb7fc` ("Fix TTS event wire names to use camelCase") corrected earlier lowercase names. |

@@ -59,10 +59,11 @@ clear_stale_coverage_data() {
 
   # Old .gcda/.gcov files can carry checksums from a different binary revision.
   # Remove them before test execution to prevent libgcov overwrite warnings.
-  mapfile -t stale_files < <(find "$target_dir" -type f \( -name '*.gcda' -o -name '*.gcov' \))
-  if [[ ${#stale_files[@]} -gt 0 ]]; then
-    printf '[run-unit-tests] Removing %d stale coverage files from %s\n' "${#stale_files[@]}" "$target_dir"
-    rm -f "${stale_files[@]}"
+  # No mapfile: macOS bash 3.2 does not have it
+  local count
+  count=$(find "$target_dir" -type f \( -name '*.gcda' -o -name '*.gcov' \) -print -delete | wc -l)
+  if [[ $count -gt 0 ]]; then
+    printf '[run-unit-tests] Removed %d stale coverage files from %s\n' "$count" "$target_dir"
   fi
 }
 
@@ -115,7 +116,8 @@ if [[ "$CLEAN" == true ]]; then
 fi
 
 if [[ "$NO_BUILD" == false ]]; then
-  ./build.sh +tests "${BUILD_ARGS[@]}"
+  # ${a[@]+...}: bash 3.2 (macOS) treats an empty array as unbound under `set -u`
+  ./build.sh +tests ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}
 fi
 
 if [[ "$BUILD_ONLY" == true ]]; then

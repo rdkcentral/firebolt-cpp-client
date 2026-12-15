@@ -24,24 +24,25 @@
 namespace Firebolt::Advertising
 {
 // Types
+/**
+ * @brief Advertising settings provided by the platform
+ */
 struct Ifa
 {
-    /* UUID*/
+    /** The advertising identifier (IFA), a UUID */
     std::string ifa;
 
-    /* Advertising ID type
-        One of
-        "dpid" - device provided ID
-        "sspid" - SSP provided ID
-        "sessionid" - session/synthetic ID
-    */
+    /** Advertising ID type, one of
+     *  "dpid" - device provided ID
+     *  "sspid" - SSP provided ID
+     *  "sessionid" - session/synthetic ID
+     */
     std::string ifa_type;
 
-    /* Limit Ad Tracking
-        One of
-        "0" - LMT disabled
-        "1" - LMT enabled
-    */
+    /** Limit Ad Tracking, one of
+     *  "0" - LMT disabled
+     *  "1" - LMT enabled
+     */
     std::string lmt;
 };
 

@@ -26,13 +26,16 @@
 namespace Firebolt::Metrics
 {
 
+/**
+ * @brief The kind of error that occurred in the app
+ */
 enum class ErrorType
 {
-    Network,
-    Media,
-    Restriction,
-    Entitlement,
-    Other
+    Network,     ///< Network-related error
+    Media,       ///< Media playback error
+    Restriction, ///< Content restriction error
+    Entitlement, ///< Content entitlement or authorization error
+    Other        ///< Any other error
 };
 
 class IMetrics
@@ -88,7 +91,7 @@ public:
     /**
      * @brief Informs the platform that your user has navigated to a page or view
      *
-     * @param[in] pageId    : The ID of the content entity
+     * @param[in] pageId    : The ID of the page or view
      * @param[in] agePolicy : The age policy to associate with the metrics event, the age policy describes the age group
      *                        to which content is directed
      *
@@ -220,8 +223,8 @@ public:
      *
      * @param[in] entityId  : The ID of the media entity
      * @param[in] bitrate   : The new bitrate in kbps
-     * @param[in] width     : The new resolution width
-     * @param[in] height    : The new resolution height
+     * @param[in] width     : The new resolution width in pixels
+     * @param[in] height    : The new resolution height in pixels
      * @param[in] profile   : A description of the new profile, e.g. 'HDR' etc.
      * @param[in] agePolicy : The age policy to associate with the metrics event, the age policy describes the age group
      *                        to which content is directed

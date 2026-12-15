@@ -86,6 +86,20 @@ TEST_F(FireboltAccessorUTest, DisconnectReleasesDisplaySubscriptions)
     EXPECT_EQ(fake_.count(), 0u);
 }
 
+TEST_F(FireboltAccessorUTest, DisconnectReleasesAudioSubscriptions)
+{
+    ON_CALL(mockGateway, disconnect()).WillByDefault(Return(Firebolt::Error::None));
+    auto volumeId = accessor_.AudioInterface().subscribeOnVolumeChanged([](uint32_t /* volume */) {});
+    auto muteId = accessor_.AudioInterface().subscribeOnMuteChanged([](bool /* mute */) {});
+    ASSERT_TRUE(volumeId);
+    ASSERT_TRUE(muteId);
+    ASSERT_EQ(fake_.count(), 2u);
+
+    EXPECT_EQ(accessor_.Disconnect(), Firebolt::Error::None);
+
+    EXPECT_EQ(fake_.count(), 0u);
+}
+
 TEST_F(FireboltAccessorUTest, DestructorClearsResumeListenerAndDisconnects)
 {
     InSequence seq;

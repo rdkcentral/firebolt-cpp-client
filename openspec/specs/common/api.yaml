@@ -4,7 +4,7 @@ description: Types and error codes used by more than one module.
 types:
   AgePolicy:
     enum: {"app:adult": ADULT, "app:child": CHILD, "app:teen": TEEN}
-    description: The age group to which content is directed. Used as `Common.AgePolicy` (C++ `Firebolt::AgePolicy`).
+    description: "The age group to which content is directed: app:adult for adults, app:child for children, app:teen for teenagers. Used as `Common.AgePolicy` (C++ `Firebolt::AgePolicy`)"
 errors:
   # scope generic: any method can return it; specific: only the methods that list it under `errors`.
   -32601: {scope: generic, name: Method not known, description: The platform does not know the method}

@@ -17,6 +17,10 @@ inputs:
     description: Token for branch, PR, and issue operations.
     required: false
     default: ""
+  allow_github_token_fallback:
+    description: Allow a missing token input to fall back to the job token.
+    required: false
+    default: "true"
   git_user_name:
     description: Git committer name
     required: false
@@ -94,15 +98,25 @@ runs:
       shell: bash
       env:
         INPUT_TOKEN: ${{ inputs.token }}
+        ALLOW_GITHUB_TOKEN_FALLBACK: ${{ inputs.allow_github_token_fallback }}
+        DEFAULT_TOKEN: ${{ github.token }}
       run: |
+        set -euo pipefail
+        case "$ALLOW_GITHUB_TOKEN_FALLBACK" in
+          true|false) ;;
+          *) echo "::error::allow_github_token_fallback must be true or false." >&2; exit 1 ;;
+        esac
         if [[ -n "${INPUT_TOKEN}" ]]; then
           echo "token=${INPUT_TOKEN}" >> "$GITHUB_OUTPUT"
           echo "source=input:token" >> "$GITHUB_OUTPUT"
+        elif [[ "$ALLOW_GITHUB_TOKEN_FALLBACK" == false ]]; then
+          echo "::error::The configured automation secret is unavailable; job-token fallback is disabled." >&2
+          exit 1
         elif [[ -n "${GITHUB_TOKEN:-}" ]]; then
           echo "token=${GITHUB_TOKEN}" >> "$GITHUB_OUTPUT"
           echo "source=env:GITHUB_TOKEN" >> "$GITHUB_OUTPUT"
         else
-          echo "token=${{ github.token }}" >> "$GITHUB_OUTPUT"
+          echo "token=${DEFAULT_TOKEN}" >> "$GITHUB_OUTPUT"
           echo "source=implicit:github.token" >> "$GITHUB_OUTPUT"
         fi
 
@@ -225,12 +239,14 @@ runs:
         WORKDIR: ${{ steps.workspace.outputs.path }}
         SOURCE_BRANCH: ${{ steps.branches.outputs.source_branch }}
         TARGET_BRANCH: ${{ steps.branches.outputs.target_branch }}
+        SOURCE_SHA: ${{ steps.engine.outputs.source_sha }}
         PR_BRANCH_PREFIX: ${{ inputs.pr_branch_prefix }}
         SYNC_REASON: ${{ steps.engine.outputs.reason }}
       run: |
         set -euo pipefail
+        : "${SOURCE_SHA:?The sync engine did not provide a source commit.}"
         branch_prefix="${PR_BRANCH_PREFIX}/${SOURCE_BRANCH}-to-${TARGET_BRANCH}"
-        source_sha="$(git -C "$WORKDIR" rev-parse "origin/${SOURCE_BRANCH}")"
+        source_sha="$SOURCE_SHA"
 
         reason="$SYNC_REASON"
 
@@ -332,7 +348,7 @@ runs:
         fi
 
         if [[ -z "$jira_key" ]]; then
-          source_head_subject="$(git -C "$workdir" log -1 --pretty=%s "origin/${source_branch}" 2>/dev/null || true)"
+          source_head_subject="$(git -C "$workdir" log -1 --pretty=%s "$source_sha" 2>/dev/null || true)"
           jira_key="$(extract_jira_key "$source_head_subject")"
         fi
 

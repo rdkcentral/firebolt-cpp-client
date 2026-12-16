@@ -17,7 +17,7 @@
  */
 
 #include "audio_impl.h"
-#include "json_types/common.h"
+#include "json_types/audio.h"
 #include <firebolt/json_types.h>
 
 namespace Firebolt::Audio
@@ -30,7 +30,7 @@ AudioImpl::AudioImpl(Firebolt::Helpers::IHelper& helper)
 
 Result<uint32_t> AudioImpl::volume() const
 {
-    return helper_.get<Firebolt::JsonData::StrictUnsigned, uint32_t>("Audio.volume");
+    return helper_.get<JsonData::VolumeJson, uint32_t>("Audio.volume");
 }
 
 Result<bool> AudioImpl::mute() const
@@ -40,8 +40,8 @@ Result<bool> AudioImpl::mute() const
 
 Result<SubscriptionId> AudioImpl::subscribeOnVolumeChanged(std::function<void(uint32_t)>&& notification)
 {
-    return subscriptionManager_.subscribe<Firebolt::JsonData::StrictUnsigned, uint32_t>("Audio.onVolumeChanged",
-                                                                                        std::move(notification));
+    return subscriptionManager_.subscribe<JsonData::VolumeJson, uint32_t>("Audio.onVolumeChanged",
+                                                                          std::move(notification));
 }
 
 Result<SubscriptionId> AudioImpl::subscribeOnMuteChanged(std::function<void(bool)>&& notification)

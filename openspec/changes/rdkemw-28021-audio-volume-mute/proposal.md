@@ -15,7 +15,7 @@ The Firebolt 9 Updated Spec lists the `Audio` module (`volume` / `onVolumeChange
 - New contract `openspec/specs/audio/api.yaml`. `Audio.volume`, `Audio.mute` and their events are added to the OpenRPC files in `docs/openrpc/the-spec/` that the tests read.
 - Docs follow the code: `CHANGELOG.md`, `docs/README.md`, the module list in `.github/instructions/coding-guidelines.instructions.md`, and Open Question C-10.
 
-No requirement changes. The common spec already covers error pass-through, `unsigned` response checks and platform-owned limits (a volume above 100 is returned as is). Only `api.yaml` is new, so the change sets `skip_specs: true` and has no `spec.md`. `openspec/specs/metrics/spec.md` is not affected.
+The common spec already covers error pass-through and `unsigned` response checks. The one exception to its rule that platform-owned limits are not checked on responses is the volume range: the Firebolt 9 spec defines it as 0 to 100 inclusive, so `openspec/specs/audio/spec.md` makes the client reject a larger volume with `InvalidParams`. The change has no delta specs (`skip_specs: true`); `api.yaml` and `spec.md` are created directly. `openspec/specs/metrics/spec.md` is not affected.
 
 ## Out of scope
 
@@ -36,6 +36,6 @@ None.
 ## Impact
 
 - Public API: new `include/firebolt/audio.h` and `IFireboltAccessor::AudioInterface()` (additive; it is appended at the end of `IFireboltAccessor`, after `VideoOutputInterface()`, so existing vtable slots do not move, and applications that implement the accessor must add the method).
-- Code: `src/audio_impl.{h,cpp}`, `src/firebolt_impl.h`, `include/firebolt/firebolt.h`. No `json_types` file is needed (primitives only).
+- Code: `src/audio_impl.{h,cpp}`, `src/firebolt_impl.h`, `include/firebolt/firebolt.h`, and `src/json_types/audio.h` for the volume type (0 to 100).
 - Tests and fixtures: `test/unit/audioTest.cpp`, `test/component/audioTest.cpp`, `test/api_test_app/apis/audioDemo.{h,cpp}` and `main.cpp`, the two OpenRPC files.
 - Dependencies: none. The platform may not return -50120 yet (see C-12); that is a platform matter.

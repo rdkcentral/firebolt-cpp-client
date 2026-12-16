@@ -51,7 +51,7 @@ The codebase has exactly three conceptual layers. Do not collapse or skip layers
 
 **Current practice (confirmed across all existing modules):**
 - There are 16 modules: accessibility, actions, advertising, audio, device, discovery, display, lifecycle, localization, metrics, network, presentation, speechsynthesis, stats, texttospeech, videooutput.
-- Every module has exactly one interface (`I<Module>`), one impl (`<Module>Impl`), and zero or more JSON type adapters. Five modules (audio, discovery, localization, network, presentation) have no `json_types/` file; they use primitive-type helpers (`Firebolt::JSON::String`, `Boolean`, `Unsigned`, or `JsonData::StrictUnsigned` from `common.h`) directly. `src/json_types/common.h` holds cross-module shared types and is not a module.
+- Every module has exactly one interface (`I<Module>`), one impl (`<Module>Impl`), and zero or more JSON type adapters. Four modules (discovery, localization, network, presentation) have no `json_types/` file; they use primitive-type helpers (`Firebolt::JSON::String`, `Boolean`, `Unsigned`, or `JsonData::StrictUnsigned` from `common.h`) directly. `src/json_types/common.h` holds cross-module shared types and is not a module.
 - The singleton entry point is `Firebolt::IFireboltAccessor::Instance()`, implemented in `src/firebolt.cpp` as a Meyers singleton over `FireboltAccessorImpl`.
 
 **Anti-patterns:**

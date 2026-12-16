@@ -66,12 +66,41 @@ TEST_F(FireboltAccessorUTest, ConnectRegistersResumeListenerBeforeConnecting)
 TEST_F(FireboltAccessorUTest, DisconnectClearsResumeListener)
 {
     InSequence seq;
-    EXPECT_CALL(mockGateway, setResumeListener(Truly(isCleared)));
     EXPECT_CALL(mockGateway, disconnect()).WillOnce(Return(Firebolt::Error::None));
+    EXPECT_CALL(mockGateway, setResumeListener(Truly(isCleared)));
+    // The destructor clears the listener and disconnects again.
     EXPECT_CALL(mockGateway, setResumeListener(Truly(isCleared)));
     EXPECT_CALL(mockGateway, disconnect()).WillOnce(Return(Firebolt::Error::None));
 
     EXPECT_EQ(accessor_.Disconnect(), Firebolt::Error::None);
+}
+
+TEST_F(FireboltAccessorUTest, RejectedDisconnectKeepsSubscriptionsAndResumeListener)
+{
+    bool resumeListenerSet = false;
+    ON_CALL(mockGateway, setResumeListener(_))
+        .WillByDefault([&resumeListenerSet](Firebolt::Transport::ResumeCallback listener)
+                       { resumeListenerSet = static_cast<bool>(listener); });
+    ON_CALL(mockGateway, connect(_, _)).WillByDefault(Return(Firebolt::Error::None));
+    // The gateway rejects a disconnect made from an event or connection callback, then accepts a later one
+    // (the second call is the retry, the third is the destructor).
+    EXPECT_CALL(mockGateway, disconnect())
+        .WillOnce(Return(Firebolt::Error::General))
+        .WillRepeatedly(Return(Firebolt::Error::None));
+
+    ASSERT_EQ(accessor_.Connect(Firebolt::Config{}, nullptr), Firebolt::Error::None);
+    ASSERT_TRUE(accessor_.DisplayInterface().subscribeOnConnectedChanged([](bool /* connected */) {}));
+    ASSERT_TRUE(accessor_.AudioInterface().subscribeOnVolumeChanged([](uint32_t /* volume */) {}));
+    ASSERT_EQ(fake_.count(), 2u);
+    ASSERT_TRUE(resumeListenerSet);
+
+    EXPECT_EQ(accessor_.Disconnect(), Firebolt::Error::General);
+    EXPECT_EQ(fake_.count(), 2u);
+    EXPECT_TRUE(resumeListenerSet);
+
+    EXPECT_EQ(accessor_.Disconnect(), Firebolt::Error::None);
+    EXPECT_EQ(fake_.count(), 0u);
+    EXPECT_FALSE(resumeListenerSet);
 }
 
 TEST_F(FireboltAccessorUTest, DisconnectReleasesDisplaySubscriptions)

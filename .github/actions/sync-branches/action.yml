@@ -155,6 +155,26 @@ runs:
         echo "source_branch=${source_branch}" >> "$GITHUB_OUTPUT"
         echo "target_branch=${target_branch}" >> "$GITHUB_OUTPUT"
 
+    - name: Check selected credential with read-only repository API
+      id: auth_check
+      shell: bash
+      env:
+        GH_TOKEN: ${{ steps.token.outputs.token }}
+        TOKEN_SOURCE: ${{ steps.token.outputs.source }}
+      run: |
+        set -euo pipefail
+        if [[ -z "$GH_TOKEN" ]]; then
+          echo "::error::The selected authentication token is empty; refusing to use another credential." >&2
+          exit 1
+        fi
+
+        echo "Checking repository API access using ${TOKEN_SOURCE} (read-only)."
+        if ! gh api --method GET "repos/${GITHUB_REPOSITORY}" --jq .full_name; then
+          echo "::error::The selected credential failed the repository API check. See the diagnostic above; full-history checkout has not been attempted." >&2
+          exit 1
+        fi
+        echo "Repository API access succeeded. This does not verify Git transport, write access, or branch-policy bypass."
+
     - name: Checkout full history
       uses: actions/checkout@v4
       with:

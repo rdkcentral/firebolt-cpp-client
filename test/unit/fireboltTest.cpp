@@ -20,6 +20,7 @@
 #include "firebolt_impl.h"
 #include "mock_helper.h"
 #include <firebolt/gateway.h>
+#include <memory>
 
 using ::testing::_;
 using ::testing::InSequence;
@@ -77,10 +78,13 @@ TEST_F(FireboltAccessorUTest, DisconnectClearsResumeListener)
 
 TEST_F(FireboltAccessorUTest, RejectedDisconnectKeepsSubscriptionsAndResumeListener)
 {
-    bool resumeListenerSet = false;
+    // The mock keeps this action until the fixture is destroyed, and the accessor's destructor calls
+    // setResumeListener() once more, so the flag must outlive the test body.
+    const auto resumeListenerState = std::make_shared<bool>(false);
+    const bool& resumeListenerSet = *resumeListenerState;
     ON_CALL(mockGateway, setResumeListener(_))
-        .WillByDefault([&resumeListenerSet](Firebolt::Transport::ResumeCallback listener)
-                       { resumeListenerSet = static_cast<bool>(listener); });
+        .WillByDefault([resumeListenerState](Firebolt::Transport::ResumeCallback listener)
+                       { *resumeListenerState = static_cast<bool>(listener); });
     ON_CALL(mockGateway, connect(_, _)).WillByDefault(Return(Firebolt::Error::None));
     // The gateway rejects a disconnect made from an event or connection callback, then accepts a later one
     // (the second call is the retry, the third is the destructor).

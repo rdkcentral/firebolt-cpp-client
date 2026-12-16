@@ -448,7 +448,7 @@ runs:
         done <<< "$stale_prs"
 
     - name: Open or update fallback issue
-      if: steps.engine.outputs.result == 'human-intervention-required'
+      if: ${{ !cancelled() && steps.engine.outputs.result == 'human-intervention-required' && steps.fallback_branch.outcome == 'success' && steps.labels.outcome == 'success' }}
       id: issue_fallback
       shell: bash
       env:
@@ -481,7 +481,7 @@ runs:
 
         title="chore: auto-sync ${source_branch} -> ${target_branch} needs manual merge"
 
-        pr_note="Fallback PR was updated or created successfully."
+        pr_note="Fallback PR is unavailable; inspect the linked run for details."
         if [[ -n "$PR_NUMBER" ]]; then
           pr_note="Fallback PR #${PR_NUMBER} is available for manual merge."
         elif [[ "$PR_PERMISSION_DENIED" == "true" ]]; then

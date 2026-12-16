@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "installer_version": "1.0.0",
-  "installed_at": "2026-12-16T18:16:20Z",
+  "installed_at": "2026-12-16T18:52:09Z",
   "modules": [
     {
       "module": "sync-branches",
-      "version": "1.0.0",
-      "source": "sync-branches-1.0.0.tar.gz",
+      "version": "1.0.1",
+      "source": "sync-branches-1.0.1.tar.gz",
       "managed_files": [
         ".github/actions/sync-branches/action.yml",
         ".github/actions/sync-branches/consumer-template-oss.yml",
@@ -15,7 +15,7 @@
         ".github/workflows/sync-develop-to-main.yml"
       ],
       "managed_hashes": {
-        ".github/actions/sync-branches/action.yml": "c9b38ca638df2620f5475c0f032c422c6551a69da8abc370a89de80318394807",
+        ".github/actions/sync-branches/action.yml": "467cdfeb9c9efbe0dc46b550b2b4c01013c8e7e68cf2de6dae7d76c64f56775d",
         ".github/actions/sync-branches/consumer-template-oss.yml": "57708058558af5b324ccb9cf12154c0eba1ee61b10d904dd3b3c20857df53e24",
         ".github/actions/sync-branches/scripts/sync.sh": "9ae6d746e3ce519a7a09f01f9a1dd60a85e454172d0bb844d2cbde35517ef261",
         ".github/actions/sync-branches/scripts/outcome.sh": "2f3cf26c99ba1b6076308cdebd9f1f59732cecf814eca00cc73f5c48213cb9b6",

@@ -7,6 +7,7 @@
 			"Accessibility": "The `Accessibility` module provides access to the user/device settings for closed captioning and voice guidance.\n\nApps **SHOULD** attempt o respect these settings, rather than manage and persist seprate settings, which would be different per-app.",
 			"Actions": "Methods for getting and observing app intents.",
 			"Advertising": "A module for platform provided advertising settings and functionality.",
+			"Audio": "Methods for reading the volume level and mute state of the device or of the HDMI-connected audio output device.",
 			"Device": "A module for querying about the device and it's capabilities.",
 			"Discovery": "Your App likely wants to integrate with the Platform's discovery capabilities. For example to add a \"Watch Next\" tile that links to your app from the platform's home screen.\n\nGetting access to this information requires to connect to lower level APIs made available by the platform. Since implementations differ between operators and platforms, the Firebolt SDK offers a Discovery module, that exposes a generic, agnostic interface to the developer.\n\nUnder the hood, an underlaying transport layer will then take care of calling the right APIs for the actual platform implementation that your App is running on.\n\nThe Discovery plugin is used to _send_ information to the Platform.\n\n### Localization\nApps should provide all user-facing strings in the device's language, as specified by the Firebolt `Localization.language` property.\n\nApps should provide prices in the same currency presented in the app. If multiple currencies are supported in the app, the app should provide prices in the user's current default currency.",
 			"Display": "A module for querying about the display",
@@ -2605,6 +2606,72 @@
 			]
 		},
 		{
+			"name": "Audio.volume",
+			"summary": "Returns the current volume level of the device or HDMI-connected audio output device. An OTT/STB device returns the Wrong device class error (-50120).",
+			"params": [],
+			"tags": [
+				{
+					"name": "property:readonly"
+				},
+				{
+					"name": "capabilities",
+					"x-uses": [
+						"xrn:firebolt:capability:cpp-client-only"
+					]
+				}
+			],
+			"result": {
+				"name": "volume",
+				"summary": "The volume level, 0 to 100 inclusive.",
+				"schema": {
+					"$ref": "#/components/schemas/Volume"
+				}
+			},
+			"examples": [
+				{
+					"name": "Getting the volume",
+					"params": [],
+					"result": {
+						"name": "volume",
+						"value": 75
+					}
+				}
+			]
+		},
+		{
+			"name": "Audio.mute",
+			"summary": "Returns the current mute state of the device or HDMI-connected audio output device. Mute is independent of the volume. An OTT/STB device returns the Wrong device class error (-50120).",
+			"params": [],
+			"tags": [
+				{
+					"name": "property:readonly"
+				},
+				{
+					"name": "capabilities",
+					"x-uses": [
+						"xrn:firebolt:capability:cpp-client-only"
+					]
+				}
+			],
+			"result": {
+				"name": "mute",
+				"summary": "True when muted, false when unmuted.",
+				"schema": {
+					"type": "boolean"
+				}
+			},
+			"examples": [
+				{
+					"name": "Getting the mute state",
+					"params": [],
+					"result": {
+						"name": "mute",
+						"value": true
+					}
+				}
+			]
+		},
+		{
 			"name": "Network.connected",
 			"summary": "Returns whether the device currently has a usable network connection.",
 			"tags": [
@@ -4897,6 +4964,98 @@
 			}
 		},
 		{
+			"name": "Audio.onVolumeChanged",
+			"summary": "Notifies a change of Audio.volume with the new volume level.",
+			"params": [
+				{
+					"name": "listen",
+					"schema": {
+						"type": "boolean"
+					}
+				}
+			],
+			"tags": [
+				{
+					"name": "event",
+					"x-notifier": "Audio.onVolumeChanged",
+					"x-subscriber-for": "Audio.volume"
+				},
+				{
+					"name": "capabilities",
+					"x-uses": [
+						"xrn:firebolt:capability:cpp-client-only"
+					]
+				}
+			],
+			"examples": [
+				{
+					"name": "Getting volume change notifications",
+					"params": [
+						{
+							"name": "listen",
+							"value": true
+						}
+					],
+					"result": {
+						"name": "result",
+						"value": null
+					}
+				}
+			],
+			"result": {
+				"name": "result",
+				"schema": {
+					"type": "null"
+				}
+			}
+		},
+		{
+			"name": "Audio.onMuteChanged",
+			"summary": "Notifies a change of Audio.mute with the new mute state.",
+			"params": [
+				{
+					"name": "listen",
+					"schema": {
+						"type": "boolean"
+					}
+				}
+			],
+			"tags": [
+				{
+					"name": "event",
+					"x-notifier": "Audio.onMuteChanged",
+					"x-subscriber-for": "Audio.mute"
+				},
+				{
+					"name": "capabilities",
+					"x-uses": [
+						"xrn:firebolt:capability:cpp-client-only"
+					]
+				}
+			],
+			"examples": [
+				{
+					"name": "Getting mute change notifications",
+					"params": [
+						{
+							"name": "listen",
+							"value": true
+						}
+					],
+					"result": {
+						"name": "result",
+						"value": null
+					}
+				}
+			],
+			"result": {
+				"name": "result",
+				"schema": {
+					"type": "null"
+				}
+			}
+		},
+		{
 			"name": "Network.onConnectedChanged",
 			"summary": "Returns whether the device currently has a usable network connection.",
 			"tags": [
@@ -5103,6 +5262,12 @@
 					"entitlement",
 					"other"
 				]
+			},
+			"Volume": {
+				"type": "integer",
+				"minimum": 0,
+				"maximum": 100,
+				"description": "The volume level of the device or HDMI-connected audio output device."
 			},
 			"Connected": {
 				"type": "boolean",

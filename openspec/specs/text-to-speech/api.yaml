@@ -10,7 +10,7 @@ types:
     description: "0 OK, 1 fail, 2 not enabled, 3 invalid configuration (Firebolt 9 Updated Spec). The platform also sends 4, no access after setACL. Any unsigned value is accepted"
   SpeechState:
     enum: {0: PENDING, 1: IN_PROGRESS, 2: PAUSED, 3: NOT_FOUND}
-    description: State of an utterance
+    description: "State of an utterance. 0: pending, waiting to be spoken; 1: in progress, being spoken; 2: paused; 3: not found, no utterance with that ID"
   SpeechIdEvent:
     fields:
       speechid: {type: SpeechId, cpp_name: speechId}

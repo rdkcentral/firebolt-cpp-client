@@ -1,40 +1,46 @@
 # VideoOutput contract. Field guide: openspec/README.md
 module: VideoOutput
-description: Properties of the active video output. With no display connected, `refreshRate` and `colorDepth` are 0 and the other properties are `none` (Firebolt 9 Updated Spec). `resolution` lists only five sizes there, but the platform answers 0 x 0 when it has no resolution, and the client returns it unchanged.
+description: Properties of the active video output. With no display connected over HDMI, an OTT or STB device answers `refreshRate` and `colorDepth` with 0, and `colorFormat`, `colorimetry`, `dynamicRange` and `quantizationRange` with `none`; a TV device does not answer `colorDepth` 0 or those `none` values (Firebolt 9 Updated Spec). `resolution` lists only five sizes there, but the platform answers 0 x 0 when it has no resolution, and the client returns it unchanged.
 types:
   VideoOutputResolution:
     fields:
-      height: {type: unsigned}
-      width: {type: unsigned}
+      height: {type: unsigned, description: Height of the video signal in pixels}
+      width: {type: unsigned, description: Width of the video signal in pixels}
   HdcpState:
     enum: {direct: Direct, "hdcp1.4": Hdcp14, "hdcp2.2": Hdcp22, none: None}
+    description: "hdcp1.4 and hdcp2.2: the negotiated HDCP version; none: no encrypted connection with an attached TV; direct: what a TV device reports"
   CecStateValue:
     enum: {active: Active, inactive: Inactive, unsupported: Unsupported}
+    description: "active: the TV is on and this device is the active source; inactive: the TV is off or this device is not the active source; unsupported: CEC is not enabled on the TV"
   RefreshRateValue:
     enum: {0: R0, 23.976: R23976, 24: R24, 25: R25, 29.97: R2997, 30: R30, 50: R50, 59.94: R5994, 60: R60}
-    description: Refresh rate in Hz, as a number
+    description: "Refresh rate in Hz, as a number. 0: no TV attached (OTT or STB); a TV device reports the compositor refresh rate of its display"
   ColorDepthValue:
     enum: {0: D0, 8: D8, 10: D10, 12: D12}
-    description: Color depth in bits, as a number
+    description: "Color depth in bits, as a number. 0: no display connected over HDMI (OTT or STB only)"
   ColorFormatValue:
     enum: {ycbcr420: Ycbcr420, ycbcr422: Ycbcr422, ycbcr444: Ycbcr444, rgb444: Rgb444, none: None}
+    description: "ycbcr420, ycbcr422, ycbcr444: YCbCr 4:2:0, 4:2:2 or 4:4:4; rgb444: RGB 4:4:4; none: no display connected over HDMI (OTT or STB only)"
   OutputColorimetry:
     enum: {bt2020rgb: Bt2020rgb, bt2020ycc: Bt2020ycc, bt709: Bt709, oprgb: Oprgb, none: None}
+    description: "bt2020rgb: BT.2020 RGB; bt2020ycc: BT.2020 YCbCr; bt709: BT.709; oprgb: opRGB; none: no display connected over HDMI (OTT or STB only)"
   DynamicRangeValue:
     enum: {hdr10: Hdr10, hdr10plus: Hdr10plus, dolbyVision: DolbyVision, hlg: Hlg, sdr: Sdr, none: None}
+    description: "hdr10: HDR10; hdr10plus: HDR10+; dolbyVision: Dolby Vision; hlg: Hybrid Log-Gamma; sdr: standard dynamic range; none: no display connected over HDMI (OTT or STB only)"
   QuantizationRangeValue:
     enum: {limited: Limited, full: Full, none: None}
+    description: "limited: limited range; full: full range; none: no display connected over HDMI (OTT or STB only)"
 methods:
   resolution:
-    summary: Returns the resolution of the active video output
+    summary: Returns the resolution of the video signal on the video output, in pixels; a streaming app typically uses it to choose the highest video resolution worth playing. An OTT or STB device reports the resolution over HDMI, a TV device that of its panel
     result: VideoOutputResolution
     examples: [{result: {height: 1080, width: 1920}}]
   hdcp:
-    summary: Returns the HDCP state of the active video output
+    summary: Returns the current state of output protection on the video output
     result: HdcpState
     examples: [{result: hdcp1.4}]
   cecState:
-    summary: Returns the CEC state of the active video output
+    summary: Returns whether the output of an OTT or STB device is actively being displayed on the TV, from HDMI CEC. A TV device answers with the Wrong device class error
     result: CecStateValue
     errors: [-50120]
     examples: [{result: inactive}]

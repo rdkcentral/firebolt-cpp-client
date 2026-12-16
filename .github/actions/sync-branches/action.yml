@@ -250,7 +250,10 @@ runs:
           for label in "${labels[@]}"; do
             label="$(echo "$label" | xargs)"
             if [[ -n "$label" ]] && ! grep -Fxq -- "$label" <<< "$existing_labels"; then
-              gh label create "$label"
+              if ! gh label create "$label"; then
+                # A concurrent run may have created it first; accept it if it now exists.
+                gh api "repos/${GITHUB_REPOSITORY}/labels/$(jq -rn --arg l "$label" '$l|@uri')" --jq .name >/dev/null
+              fi
               existing_labels+=$'\n'"$label"
             fi
           done

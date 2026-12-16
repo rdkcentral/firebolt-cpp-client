@@ -6,7 +6,8 @@
 # The sync logic runs from the local action files managed under .github/actions.
 #
 # Optional secret: SEMANTIC_RELEASE_TOKEN (contents:write + pull-requests:write + issues:write)
-# Override the secret name per repository with the Actions variable SYNC_TOKEN_SECRET (name only, never the value).
+# To use a different secret, re-run the installer with --secret-name. Do not look secrets up dynamically
+# (secrets[...]): that sends every secret to the runner and trips the CodeQL "Excessive Secrets Exposure" alert.
 # Used for push and manual runs; GITHUB_TOKEN fallback does not trigger downstream Actions workflows.
 
 name: Sync develop to main
@@ -45,12 +46,4 @@ jobs:
         with:
           source_branch: ${{ github.event.inputs.source_branch || 'develop' }}
           target_branch: ${{ github.event.inputs.target_branch || 'main' }}
-          token: ${{ secrets[vars.SYNC_TOKEN_SECRET || 'SEMANTIC_RELEASE_TOKEN'] || github.token }}
-
-      - name: Record token secret name
-        if: ${{ always() }}
-        shell: bash
-        env:
-          SYNC_TOKEN_SECRET: ${{ vars.SYNC_TOKEN_SECRET || 'SEMANTIC_RELEASE_TOKEN' }}
-        run: |
-          echo "Token secret requested: \`${SYNC_TOKEN_SECRET}\` (falls back to github.token if unset)" >> "$GITHUB_STEP_SUMMARY"
+          token: ${{ secrets.SEMANTIC_RELEASE_TOKEN || github.token }}

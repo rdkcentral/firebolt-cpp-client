@@ -1,37 +1,25 @@
 {
   "schema_version": 1,
   "installer_version": "1.0.0",
-  "installed_at": "2026-12-14T22:21:15Z",
+  "installed_at": "2026-12-16T18:16:20Z",
   "modules": [
     {
       "module": "sync-branches",
-      "version": "1.0.0-local",
-      "source": "sync-branches-1.0.0-local.tar.gz",
+      "version": "1.0.0",
+      "source": "sync-branches-1.0.0.tar.gz",
       "managed_files": [
         ".github/actions/sync-branches/action.yml",
-        ".github/actions/sync-branches/consumer-template.yml",
         ".github/actions/sync-branches/consumer-template-oss.yml",
-        ".github/actions/sync-branches/README.md",
-        ".github/actions/sync-branches/CHANGELOG.md",
-        ".github/actions/sync-branches/COMPATIBILITY.md",
-        ".github/actions/sync-branches/ROLLOUT.md",
-        ".github/actions/sync-branches/scripts/move-major-tag.sh",
         ".github/actions/sync-branches/scripts/sync.sh",
         ".github/actions/sync-branches/scripts/outcome.sh",
         ".github/workflows/sync-develop-to-main.yml"
       ],
       "managed_hashes": {
-        ".github/actions/sync-branches/action.yml": "8127f3f105791f7ec7e4323903992e8eb2a89f13294542a61f806428a865e40d",
-        ".github/actions/sync-branches/consumer-template.yml": "5eb968dbd83a82989d1f5736891e2fbd89463627b4c398ef2db58ced8bd5553b",
-        ".github/actions/sync-branches/consumer-template-oss.yml": "3b069c87551aceb4ac343d7dbc7ae2f986ae34a9057537a58f0019dfe320d8a9",
-        ".github/actions/sync-branches/README.md": "0806f904174e3ad5384c7f3cacc7eb3cc8503a0e98df0694bc4df14251c35ba5",
-        ".github/actions/sync-branches/CHANGELOG.md": "fa0348101e7601cbbd966f034d6fada9a45ca6459bca1845517d35963c5f8f89",
-        ".github/actions/sync-branches/COMPATIBILITY.md": "31a7ba065d9bbdaf1dfd2c3f81f153ed9c15ffb8c0f20edef2b97dfdbf263c8d",
-        ".github/actions/sync-branches/ROLLOUT.md": "64e5369c86e000c99c5e2bc5bb1a4a6c7e395ad513b155dbaa9b3e74c1454b99",
-        ".github/actions/sync-branches/scripts/move-major-tag.sh": "b8208ef3395fa7b94d99657865e9bfb0fe7d7bd255d3616f0b12edafff032ea2",
-        ".github/actions/sync-branches/scripts/sync.sh": "3bad51299b49e7ac84a7db643555333fc5e4807315dff0dd4f96768644f86371",
+        ".github/actions/sync-branches/action.yml": "c9b38ca638df2620f5475c0f032c422c6551a69da8abc370a89de80318394807",
+        ".github/actions/sync-branches/consumer-template-oss.yml": "57708058558af5b324ccb9cf12154c0eba1ee61b10d904dd3b3c20857df53e24",
+        ".github/actions/sync-branches/scripts/sync.sh": "9ae6d746e3ce519a7a09f01f9a1dd60a85e454172d0bb844d2cbde35517ef261",
         ".github/actions/sync-branches/scripts/outcome.sh": "2f3cf26c99ba1b6076308cdebd9f1f59732cecf814eca00cc73f5c48213cb9b6",
-        ".github/workflows/sync-develop-to-main.yml": "ac24cda4c30464f9f2407744f0e8ffae722d12dc922a932fb2b5b7cc2ea40f30"
+        ".github/workflows/sync-develop-to-main.yml": "7c5982b67e18eb17bb0702affc76da36e5bfd5bacfab63ee09b267bb4a13e7c4"
       },
       "template_values": {
         "source_branch": "develop",

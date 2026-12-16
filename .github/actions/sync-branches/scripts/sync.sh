@@ -131,6 +131,11 @@ for attempt in 0 1 2; do
     exit 1
   fi
   target_sha="$(git_sync rev-parse "refs/remotes/origin/$TARGET_BRANCH")"
+  if ! git_sync merge-base --is-ancestor "$base_sha" "$target_sha"; then
+    echo "Target history was rewritten by another writer; refusing to discard the prior target." >&2
+    finish failed git-operation-failed
+    exit 1
+  fi
   if git_sync merge-base --is-ancestor "$source_sha" "$target_sha"; then
     finish skipped concurrent-sync-completed
     exit 0
@@ -146,11 +151,6 @@ for attempt in 0 1 2; do
   if [[ "$base_sha" == "$target_sha" ]]; then
     echo "Push failed without target advancement or an identified policy rejection." >&2
     finish failed remote-access-failed
-    exit 1
-  fi
-  if ! git_sync merge-base --is-ancestor "$base_sha" "$target_sha"; then
-    echo "Target history was rewritten by another writer; refusing to discard the prior target." >&2
-    finish failed git-operation-failed
     exit 1
   fi
 done

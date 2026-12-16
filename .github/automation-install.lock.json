@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "installer_version": "1.0.0",
-  "installed_at": "2026-12-16T18:52:09Z",
+  "installed_at": "2026-12-16T22:52:31Z",
   "modules": [
     {
       "module": "sync-branches",
-      "version": "1.0.1",
-      "source": "sync-branches-1.0.1.tar.gz",
+      "version": "1.0.2",
+      "source": "sync-branches-1.0.2.tar.gz",
       "managed_files": [
         ".github/actions/sync-branches/action.yml",
         ".github/actions/sync-branches/consumer-template-oss.yml",
@@ -15,17 +15,17 @@
         ".github/workflows/sync-develop-to-main.yml"
       ],
       "managed_hashes": {
-        ".github/actions/sync-branches/action.yml": "467cdfeb9c9efbe0dc46b550b2b4c01013c8e7e68cf2de6dae7d76c64f56775d",
+        ".github/actions/sync-branches/action.yml": "68ae236f349ab750fe449d6346903c18f082aaf8071128e4762016e1135e6715",
         ".github/actions/sync-branches/consumer-template-oss.yml": "57708058558af5b324ccb9cf12154c0eba1ee61b10d904dd3b3c20857df53e24",
         ".github/actions/sync-branches/scripts/sync.sh": "9ae6d746e3ce519a7a09f01f9a1dd60a85e454172d0bb844d2cbde35517ef261",
         ".github/actions/sync-branches/scripts/outcome.sh": "2f3cf26c99ba1b6076308cdebd9f1f59732cecf814eca00cc73f5c48213cb9b6",
-        ".github/workflows/sync-develop-to-main.yml": "7c5982b67e18eb17bb0702affc76da36e5bfd5bacfab63ee09b267bb4a13e7c4"
+        ".github/workflows/sync-develop-to-main.yml": "c3c80871f9d3e5e2643b1090f9846932029bb6c5123bf1f1c081f32ae79549cc"
       },
       "template_values": {
         "source_branch": "develop",
         "target_branch": "main",
         "runner": "ubuntu-latest",
-        "secret_name": "SEMANTIC_RELEASE_TOKEN"
+        "secret_name": "AUTOMATION_TOKEN"
       }
     }
   ]

@@ -561,11 +561,15 @@ runs:
         echo "issue_number=${issue_number}" >> "$GITHUB_OUTPUT"
 
     - name: Cleanup sync workspace
+      id: cleanup
       if: always()
+      env:
+        WORKDIR: ${{ steps.workspace.outputs.path }}
       shell: bash
       run: |
-        workdir="${{ steps.workspace.outputs.path }}"
-        [[ -n "$workdir" ]] && rm -rf "$workdir"
+        if [[ -n "$WORKDIR" ]]; then
+          rm -rf -- "$WORKDIR"
+        fi
 
     - name: Determine outcome
       id: outcome

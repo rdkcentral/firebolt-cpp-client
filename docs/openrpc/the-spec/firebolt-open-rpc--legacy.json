@@ -485,7 +485,7 @@
 						"name": "Default Result",
 						"value": {
 							"ifa": "bd87dd10-8d1d-4b93-b1a6-a8e5d410e400",
-							"ifa_type": "idfa",
+							"ifa_type": "dpid",
 							"lmt": "0"
 						}
 					}
@@ -952,6 +952,96 @@
 						{
 							"name": "agePolicy",
 							"value": "app:child"
+						}
+					],
+					"result": {
+						"name": "success",
+						"value": true
+					}
+				}
+			]
+		},
+		{
+			"name": "Display.connected",
+			"summary": "Returns whether the device is connected to an external or integrated display. Most apps should use VideoOutput.hdcp for display connectivity. OTT/STB devices report whether a TV is connected over HDMI; TV devices always report connected.",
+			"tags": [
+				{
+					"name": "property:readonly"
+				},
+				{
+					"name": "capabilities",
+					"x-uses": [
+						"xrn:firebolt:capability:display:info"
+					]
+				}
+			],
+			"params": [],
+			"result": {
+				"name": "connected",
+				"schema": {
+					"type": "boolean"
+				}
+			},
+			"examples": [
+				{
+					"name": "Connected example",
+					"params": [],
+					"result": {
+						"name": "success",
+						"value": true
+					}
+				}
+			]
+		},
+		{
+			"name": "Display.onConnectedChanged",
+			"summary": "Returns whether the device is connected to an external or integrated display.",
+			"tags": [
+				{
+					"name": "subscriber",
+					"x-subscriber-for": "Display.connected"
+				},
+				{
+					"name": "event",
+					"x-alternative": "connected"
+				},
+				{
+					"name": "capabilities",
+					"x-uses": [
+						"xrn:firebolt:capability:display:info"
+					]
+				}
+			],
+			"params": [
+				{
+					"name": "listen",
+					"required": true,
+					"schema": {
+						"type": "boolean"
+					}
+				}
+			],
+			"result": {
+				"name": "success",
+				"summary": "Whether the device is connected to an external or integrated display.",
+				"schema": {
+					"anyOf": [
+						{
+							"$ref": "#/x-schemas/Types/ListenResponse"
+						},
+						{
+							"type": "boolean"
+						}
+					]
+				}
+			},
+			"examples": [
+				{
+					"name": "Connected example",
+					"params": [
+						{
+							"name": "listen",
+							"value": true
 						}
 					],
 					"result": {
@@ -2845,7 +2935,7 @@
 					"required": true
 				},
 				{
-					"name": "callSign",
+					"name": "callsign",
 					"summary": "Optional call sign for the app making the request",
 					"schema": {
 						"type": "string"
@@ -2914,7 +3004,7 @@
 							"value": "I am a text waiting for speech."
 						},
 						{
-							"name": "callSign",
+							"name": "callsign",
 							"value": "AppA"
 						},
 						{

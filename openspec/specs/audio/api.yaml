@@ -1,0 +1,19 @@
+# Audio contract. Field guide: openspec/README.md
+module: Audio
+description: Volume and mute state of the device or of the HDMI-connected audio output device. Read-only; the Firebolt 9 Updated Spec defines no setters and no audio ports. An OTT or STB device answers every method with the Wrong device class error.
+types:
+  Volume: {type: unsigned, minimum: 0, maximum: 100, description: Volume level; 0 is the lowest and 100 the highest}
+methods:
+  volume:
+    summary: Returns the current volume level of the device or HDMI-connected audio output device
+    result: Volume
+    errors: [-50120]
+    examples: [{result: 75}]
+  mute:
+    summary: Returns the current mute state of the device or HDMI-connected audio output device; true is muted. Mute is independent of the volume
+    result: boolean
+    errors: [-50120]
+    examples: [{result: true}]
+events:
+  onVolumeChanged: {changes: volume}
+  onMuteChanged: {changes: mute}

@@ -26,59 +26,75 @@
 
 namespace Firebolt::TextToSpeech
 {
-// Enums
-enum class SpeechRate
-{
-    SLOW,
-    MEDIUM,
-    FAST,
-    FASTER,
-    FASTEST
-};
-
+/**
+ * @brief State of a speech request
+ */
 enum class SpeechState
 {
-    PENDING = 0,
-    IN_PROGRESS = 1,
-    PAUSED = 2,
-    NOT_FOUND = 3,
+    PENDING = 0,     ///< Waiting to be spoken
+    IN_PROGRESS = 1, ///< Being spoken
+    PAUSED = 2,      ///< Paused
+    NOT_FOUND = 3,   ///< No speech with that ID
 };
 
 // Types
+// Firebolt 9: 0 OK, 1 Fail, 2 not enabled, 3 invalid configuration. The platform also sends 4 (no access, when the
+// app is not allowed to speak after setACL). The client does not interpret the value; callers use it, not `success`,
+// to judge the call.
 using TTSStatus = uint32_t;
 using SpeechId = uint32_t;
 
+/**
+ * @brief Result of pause, resume and cancel
+ */
 struct TTSStatusResponse
 {
-    TTSStatus ttsStatus;
-    bool success;
+    TTSStatus ttsStatus; ///< Judge the call by this value, not by success
+    bool success;        ///< Do not rely on it; use ttsStatus
 };
 
+/**
+ * @brief Payload of every TextToSpeech event
+ */
 struct SpeechIdEvent
 {
-    SpeechId speechId;
+    SpeechId speechId; ///< The speech request, as returned by speak()
 };
 
+/**
+ * @brief Result of listVoices
+ */
 struct ListVoicesResponse
 {
-    TTSStatus ttsStatus;
-    std::vector<std::string> voices;
+    TTSStatus ttsStatus;             ///< Judge the call by this value
+    std::vector<std::string> voices; ///< Names of the voices, for example ava
 };
 
+/**
+ * @brief Result of speak
+ */
 struct SpeechResponse
 {
-    SpeechId speechId;
-    TTSStatus ttsStatus;
-    bool success;
+    SpeechId speechId;   ///< Identifies this speech request
+    TTSStatus ttsStatus; ///< Judge the call by this value, not by success
+    bool success;        ///< Do not rely on it; use ttsStatus
 };
 
+/**
+ * @brief Result of getSpeechState
+ */
 struct SpeechStateResponse
 {
-    SpeechState speechState;
-    TTSStatus ttsStatus;
-    bool success;
+    SpeechState speechState; ///< State of the speech request
+    TTSStatus ttsStatus;     ///< Judge the call by this value, not by success
+    bool success;            ///< Do not rely on it; use ttsStatus
 };
 
+/**
+ * @brief Text to speech
+ *
+ * @note Deprecated since Firebolt 9; use SpeechSynthesis::ISpeechSynthesis
+ */
 class ITextToSpeech
 {
 public:
@@ -89,30 +105,31 @@ public:
      *
      * @param[in] language : Request language as a BCP 47 locale tag (for example, "en-US")
      *
-     * @retval The list of voices supported for the language
+     * @retval The list of voices supported for the language, or InvalidParams if language is not a valid BCP 47 tag
      */
     [[nodiscard]] virtual Result<ListVoicesResponse> listVoices(const std::string& language) const = 0;
 
     /**
-     * @brief Speak the uttered text using the TTS engine
+     * @brief Speak the uttered text using the TTS engine. It is spoken immediately and any ongoing speech is
+     *        interrupted
      *
-     * @param[in] text : String to be converted to Audio for speech
-     * @param[in] callSign : Optional call sign for the app making the request
-     * @param[in] language : Optional language for the speech request
-     * @param[in] voice : Optional voice for the speech request
-     * @param[in] volume : Optional volume for the speech request
-     * @param[in] rate : Optional rate for the speech request
-     * @param[in] pitch : Optional pitch for the speech request
+     * @param[in] text : Plain text or a well-formed SSML document to be converted to speech
+     * @param[in] callsign : Optional application call sign. Required if setACL was called before speak.
+     * @param[in] language : Optional language of the text as a BCP 47 tag
+     * @param[in] voice : Optional voice identifier returned by listVoices
+     * @param[in] volume : Optional speaking volume, decimal string from 0 to 1 (default 1)
+     * @param[in] rate : Optional speaking rate, decimal string from 0.1 to 10 (default 1)
+     * @param[in] pitch : Optional speaking pitch, decimal string from 0 to 2 (default 1; not currently supported)
      *
-     * @retval Result for Speak
+     * @retval Result for Speak, or InvalidParams if language, volume, rate or pitch is malformed or out of range
      */
     [[nodiscard]] virtual Result<SpeechResponse>
-    speak(const std::string& text, std::optional<std::string> callSign = std::nullopt,
+    speak(const std::string& text, std::optional<std::string> callsign = std::nullopt,
           std::optional<std::string> language = std::nullopt, std::optional<std::string> voice = std::nullopt,
           std::optional<std::string> volume = std::nullopt, std::optional<std::string> rate = std::nullopt,
           std::optional<std::string> pitch = std::nullopt) const = 0;
     /**
-     * @brief Pauses the speech for given speech id
+     * @brief Pauses the speech for given speech id. Raises onSpeechPause; does nothing if already paused
      *
      * @param[in] speechId : Identifier for the speech call
      *
@@ -121,7 +138,7 @@ public:
     [[nodiscard]] virtual Result<TTSStatusResponse> pause(SpeechId speechId) const = 0;
 
     /**
-     * @brief Resumes the speech for given speech id
+     * @brief Resumes the speech for given speech id. Raises onSpeechResume; does nothing if not paused
      *
      * @param[in] speechId : Identifier for the speech call
      *
@@ -130,7 +147,7 @@ public:
     [[nodiscard]] virtual Result<TTSStatusResponse> resume(SpeechId speechId) const = 0;
 
     /**
-     * @brief Cancels the speech for given speech id
+     * @brief Cancels the speech for given speech id. Raises onSpeechInterrupted if it was being spoken
      *
      * @param[in] speechId : Identifier for the speech call
      *
@@ -206,8 +223,7 @@ public:
     subscribeOnSpeechInterrupted(std::function<void(const SpeechIdEvent&)>&& notification) = 0;
 
     /**
-     * @brief Triggered when an error occurs during playback including network
-     *        failures
+     * @brief Utterance failed due to network
      *
      * @param[in]  notification : The callback function
      *
@@ -216,8 +232,7 @@ public:
     virtual Result<SubscriptionId> subscribeOnNetworkError(std::function<void(const SpeechIdEvent&)>&& notification) = 0;
 
     /**
-     * @brief Triggered when an error occurs during playback including pipeline
-     *        failures
+     * @brief Utterance failed during playback
      *
      * @param[in]  notification : The callback function
      *

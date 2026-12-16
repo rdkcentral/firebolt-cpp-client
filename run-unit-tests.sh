@@ -24,6 +24,7 @@ BUILD_ONLY=false
 NO_BUILD=false
 CLEAN=false
 UNIT_FILTER=""
+BUILD_ARGS=()
 
 usage() {
   cat <<EOF
@@ -36,11 +37,17 @@ Options:
   --build-only                 Build tests only; do not run
   --no-build                    Skip building; run utApp from build-dev/test
   --unit-filter <gtest-filter> GTest filter passed to utApp
+  --transport-src <dir>        Build and install this transport checkout, then
+                               build the client against it
+  --transport-root <prefix>    Build the client against an already installed
+                               transport (contains lib/cmake/FireboltTransport)
   --help                       Show this help
 
 Examples:
   ./run-unit-tests.sh
   ./run-unit-tests.sh --unit-filter "ActionsUTest.*"
+  ./run-unit-tests.sh --transport-src ../firebolt-cpp-transport
+  ./run-unit-tests.sh --transport-root /opt/firebolt-transport
 EOF
 }
 
@@ -52,10 +59,11 @@ clear_stale_coverage_data() {
 
   # Old .gcda/.gcov files can carry checksums from a different binary revision.
   # Remove them before test execution to prevent libgcov overwrite warnings.
-  mapfile -t stale_files < <(find "$target_dir" -type f \( -name '*.gcda' -o -name '*.gcov' \))
-  if [[ ${#stale_files[@]} -gt 0 ]]; then
-    printf '[run-unit-tests] Removing %d stale coverage files from %s\n' "${#stale_files[@]}" "$target_dir"
-    rm -f "${stale_files[@]}"
+  # No mapfile: macOS bash 3.2 does not have it
+  local count
+  count=$(find "$target_dir" -type f \( -name '*.gcda' -o -name '*.gcov' \) -print -delete | wc -l)
+  if [[ $count -gt 0 ]]; then
+    printf '[run-unit-tests] Removed %d stale coverage files from %s\n' "$count" "$target_dir"
   fi
 }
 
@@ -79,6 +87,15 @@ while [[ $# -gt 0 ]]; do
       UNIT_FILTER="${2:-}"
       shift
       ;;
+    --transport-src|--transport-root)
+      if [[ $# -lt 2 || -z "${2:-}" || "$2" == --* ]]; then
+        echo "Missing value for $1" >&2
+        usage
+        exit 1
+      fi
+      BUILD_ARGS+=("$1" "$2")
+      shift
+      ;;
     --help|-h)
       usage
       exit 0
@@ -99,7 +116,8 @@ if [[ "$CLEAN" == true ]]; then
 fi
 
 if [[ "$NO_BUILD" == false ]]; then
-  ./build.sh +tests
+  # ${a[@]+...}: bash 3.2 (macOS) treats an empty array as unbound under `set -u`
+  ./build.sh +tests ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}
 fi
 
 if [[ "$BUILD_ONLY" == true ]]; then

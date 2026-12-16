@@ -30,12 +30,12 @@ namespace Firebolt::Lifecycle
  */
 enum class LifecycleState
 {
-    INITIALIZING,
-    ACTIVE,
-    PAUSED,
-    SUSPENDED,
-    HIBERNATED,
-    TERMINATING,
+    INITIALIZING, ///< Starting up; the first state an app can observe
+    ACTIVE,       ///< In the foreground and interactive
+    PAUSED,       ///< In the foreground but not interactive
+    SUSPENDED,    ///< In the background
+    HIBERNATED,   ///< In deep background with reduced resources
+    TERMINATING,  ///< Being shut down; the final state
 };
 
 /**
@@ -43,10 +43,10 @@ enum class LifecycleState
  */
 enum class CloseType
 {
-    DEACTIVATE,
-    UNLOAD,
-    KILL_RELOAD,
-    KILL_REACTIVATE,
+    DEACTIVATE,      ///< Deactivate the app if active, typically a user closing it
+    UNLOAD,          ///< Deactivate if active, then terminate, typically after an error
+    KILL_RELOAD,     ///< Kill the app, then reload it to paused or suspended (by policy)
+    KILL_REACTIVATE, ///< Kill the app, reload it, then activate it
 };
 
 /**
@@ -54,8 +54,8 @@ enum class CloseType
  */
 struct StateChange
 {
-    LifecycleState oldState;
-    LifecycleState newState;
+    LifecycleState oldState; ///< The state the app moved from
+    LifecycleState newState; ///< The state the app moved to
 };
 
 class ILifecycle
@@ -64,14 +64,21 @@ public:
     virtual ~ILifecycle() = default;
 
     /**
-     * @brief Request that the platform move your app out of focus
+     * @brief Request the platform to deactivate the app, and possibly take further action
      *
-     * @param[in] type The type of the close app is requesting
+     * @param[in] type The type of the close the app is requesting:
+     *                 DEACTIVATE - app is deactivated (if active), typically a user closing an app;
+     *                 UNLOAD - app is deactivated (if active) and terminated, typically an app has detected an error;
+     *                 KILL_RELOAD - app is killed, then reloaded to paused or suspended (by policy);
+     *                 KILL_REACTIVATE - app is killed, reloaded, then activated.
+     *                 A value that is not one of CloseType returns InvalidParams
      */
     [[nodiscard]] virtual Result<void> close(const CloseType& type) const = 0;
 
     /**
      * @brief Get the current lifecycle state of the app
+     *
+     * Apps should normally use subscribeOnStateChanged() instead.
      *
      * @retval The current lifecycle state or error
      */
@@ -80,7 +87,14 @@ public:
     /**
      * @brief Subscribe to lifecycle state changes
      *
-     * @param notification : The callback function, which receives a vector of state changes performed by the platform
+     * The app stays in INITIALIZING until it subscribes. Valid transitions: INITIALIZING to PAUSED or SUSPENDED;
+     * PAUSED to ACTIVE or SUSPENDED; ACTIVE to PAUSED; SUSPENDED to PAUSED or HIBERNATED; HIBERNATED to SUSPENDED;
+     * any state to TERMINATING. If the app process was stopped (for example hibernated) and the connection stayed
+     * open, a change missed meanwhile is delivered once after the process resumes. This does not happen after a
+     * dropped connection.
+     *
+     * @param notification : The callback function, which receives a vector of state changes performed by the platform.
+     *                       The platform always sends exactly one state change per notification
      *
      * @retval The subscriptionId or error
      */

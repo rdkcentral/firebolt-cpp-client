@@ -196,6 +196,14 @@ TEST_F(DeviceCTest, Name)
     EXPECT_EQ(*result, expectedValue);
 }
 
+TEST_F(DeviceCTest, BrandName)
+{
+    auto expectedValue = jsonEngine.get_value("Device.brandName");
+    auto result = Firebolt::IFireboltAccessor::Instance().DeviceInterface().brandName();
+    ASSERT_TRUE(result) << "DeviceImpl::brandName() returned an error";
+    EXPECT_EQ(*result, expectedValue);
+}
+
 TEST_F(DeviceCTest, SubscribeOnNameChanged)
 {
     auto id = Firebolt::IFireboltAccessor::Instance().DeviceInterface().subscribeOnNameChanged(

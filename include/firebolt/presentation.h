@@ -31,6 +31,8 @@ public:
     /**
      * @brief Returns whether the application is currently focused, i.e. receiving key presses
      *
+     * Provided for apps and runtimes that cannot use Wayland.
+     *
      * @retval The focus state or error
      */
     [[nodiscard]] virtual Result<bool> focused() const = 0;

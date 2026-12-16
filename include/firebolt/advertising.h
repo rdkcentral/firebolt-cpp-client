@@ -24,24 +24,25 @@
 namespace Firebolt::Advertising
 {
 // Types
+/**
+ * @brief Advertising settings provided by the platform
+ */
 struct Ifa
 {
-    /* UUID*/
+    /** The advertising identifier (IFA), a UUID */
     std::string ifa;
 
-    /* Advertising ID type
-        One of
-        "dpid" - device provided ID
-        "sspid" - SSP provided ID
-        "sessionid" - session/synthetic ID
-    */
+    /** Advertising ID type, one of
+     *  "dpid" - device provided ID
+     *  "sspid" - SSP provided ID
+     *  "sessionid" - session/synthetic ID
+     */
     std::string ifa_type;
 
-    /* Limit Ad Tracking
-        One of
-        "0" - LMT disabled
-        "1" - LMT enabled
-    */
+    /** Limit Ad Tracking, one of
+     *  "0" - LMT disabled
+     *  "1" - LMT enabled
+     */
     std::string lmt;
 };
 
@@ -51,9 +52,9 @@ public:
     virtual ~IAdvertising() = default;
 
     /**
-     * @brief Request that the platform move your app out of focus
+     * @brief Returns the IFA
      *
-     * @return Ifa struct or error
+     * @return Ifa struct, or InvalidParams if `ifa_type` is not "dpid", "sspid" or "sessionid", or `lmt` is not "0" or "1"
      *
      */
     [[nodiscard]] virtual Result<Ifa> advertisingId() const = 0;

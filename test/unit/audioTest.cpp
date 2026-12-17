@@ -58,12 +58,16 @@ TEST_F(AudioUTest, VolumeBounds)
     }
 }
 
-TEST_F(AudioUTest, VolumeAbove100IsReturnedAsIs)
+TEST_F(AudioUTest, VolumeAbove100IsRejected)
 {
-    mock_with_response("Audio.volume", 101);
-    auto result = audioImpl_.volume();
-    ASSERT_TRUE(result);
-    EXPECT_EQ(*result, 101U);
+    for (const uint32_t value : {101U, 1000U, 4294967295U})
+    {
+        SCOPED_TRACE(value);
+        mock_with_response("Audio.volume", value);
+        auto result = audioImpl_.volume();
+        ASSERT_FALSE(result);
+        EXPECT_EQ(result.error(), Firebolt::Error::InvalidParams);
+    }
 }
 
 TEST_F(AudioUTest, VolumeRejectsInvalidNumbers)
@@ -136,6 +140,20 @@ TEST_F(AudioUTest, SubscribeOnVolumeChanged)
     ASSERT_TRUE(audioImpl_.unsubscribe(*id));
     fake_.emit("Audio.onVolumeChanged", 10);
     EXPECT_EQ(received.size(), 2U);
+}
+
+TEST_F(AudioUTest, OnVolumeChangedAbove100IsDropped)
+{
+    std::vector<uint32_t> received;
+    auto id = audioImpl_.subscribeOnVolumeChanged([&](uint32_t value) { received.push_back(value); });
+    ASSERT_TRUE(id) << "AudioImpl::subscribeOnVolumeChanged() returned an error";
+
+    fake_.emit("Audio.onVolumeChanged", 101);
+    EXPECT_TRUE(received.empty());
+    EXPECT_EQ(fake_.count(), 1U) << "subscription must stay active";
+
+    fake_.emit("Audio.onVolumeChanged", 100);
+    EXPECT_EQ(received, (std::vector<uint32_t>{100}));
 }
 
 TEST_F(AudioUTest, SubscribeOnMuteChanged)

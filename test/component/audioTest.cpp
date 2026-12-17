@@ -74,6 +74,35 @@ TEST_F(AudioCTest, SubscribeOnVolumeChanged)
     verifyUnsubscribeResult(result);
 }
 
+TEST_F(AudioCTest, SubscribeOnVolumeChangedDropsVolumeAbove100)
+{
+    uint32_t lastVolume = 0;
+    auto id = Firebolt::IFireboltAccessor::Instance().AudioInterface().subscribeOnVolumeChanged(
+        [&](uint32_t value)
+        {
+            {
+                std::lock_guard<std::mutex> lock(mtx);
+                lastVolume = value;
+                eventReceived = true;
+            }
+            cv.notify_one();
+        });
+
+    ASSERT_TRUE(id) << toError(id);
+    verifyEventSubscription(id);
+
+    // The mock refuses to send an out-of-range event, so send it raw to reach the client.
+    triggerRaw(R"({ "method": "Audio.onVolumeChanged", "params": { "value": 101 } })");
+    verifyEventNotReceived(mtx, cv, eventReceived);
+
+    triggerEvent("Audio.onVolumeChanged", R"({ "value": 100 })");
+    verifyEventReceived(mtx, cv, eventReceived);
+    EXPECT_EQ(lastVolume, 100U);
+
+    auto result = Firebolt::IFireboltAccessor::Instance().AudioInterface().unsubscribe(id.value());
+    verifyUnsubscribeResult(result);
+}
+
 TEST_F(AudioCTest, SubscribeOnMuteChanged)
 {
     auto id = Firebolt::IFireboltAccessor::Instance().AudioInterface().subscribeOnMuteChanged(

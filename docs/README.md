@@ -147,9 +147,9 @@ sequenceDiagram
     end
 
     App->>Accessor: Disconnect()
-    Accessor->>Accessor: unsubscribeAll()
     Accessor->>Transport: disconnect
     Transport->>FBService: WebSocket close
+    Accessor->>Accessor: unsubscribeAll()
 ```
 
 #### Runtime State Changes
@@ -157,7 +157,7 @@ sequenceDiagram
 **State Change Triggers:**
 
 - When the WebSocket connection is interrupted, the transport delivers `OnConnectionChanged(false, error)` to the application. The application can call `Connect()` again to re-establish a new session.
-- Calling `Disconnect()` clears all active subscriptions across every domain via `unsubscribeAll()` before closing the WebSocket session.
+- Calling `Disconnect()` closes the WebSocket session, then clears all active subscriptions across every domain via `unsubscribeAll()`. A `Disconnect()` rejected from an event or connection callback returns `Error::General` and changes nothing: the connection, the subscriptions and the resume listener stay in place.
 
 **Context Switching Scenarios:**
 
@@ -319,7 +319,7 @@ sequenceDiagram
 
 ### Key Implementation Logic
 
-- **State / Lifecycle Management**: `FireboltAccessorImpl::Disconnect()` releases all active subscriptions before delegating disconnect to the transport; the destructor also releases subscriptions during accessor teardown.
+- **State / Lifecycle Management**: `FireboltAccessorImpl::Disconnect()` releases all active subscriptions once the transport has accepted the disconnect; the destructor also releases subscriptions during accessor teardown.
   - Connection management: `src/firebolt.cpp`
 
 - **Event Processing**: Each subscription-capable domain registers event topic handlers with the transport on `subscribe*()` calls. When an event arrives, the payload is deserialized via the domain-specific JSON type adapter and delivered to the registered callback.

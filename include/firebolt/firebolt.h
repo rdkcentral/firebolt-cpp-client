@@ -83,8 +83,8 @@ public:
     /**
      * @brief Disconnects from the Websocket endpoint.
      *
-     * Removes all subscriptions. Called from an event or connection callback, it returns Error::General and the
-     * connection stays open.
+     * Removes all subscriptions. Called from an event or connection callback, it returns Error::General, the
+     * connection stays open and the subscriptions are kept.
      *
      * @return Firebolt::Error
      */

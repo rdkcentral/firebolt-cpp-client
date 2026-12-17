@@ -85,9 +85,15 @@ public:
 
     Firebolt::Error Disconnect() override
     {
-        gateway_.setResumeListener(nullptr);
-        unsubscribeAll();
-        return gateway_.disconnect();
+        // The gateway rejects a disconnect made from an event or connection callback without changing anything.
+        // Tear down only once it accepts, or the connection would stay open with no subscriptions or resume listener.
+        const auto result = gateway_.disconnect();
+        if (result == Firebolt::Error::None)
+        {
+            gateway_.setResumeListener(nullptr);
+            unsubscribeAll();
+        }
+        return result;
     }
 
     Accessibility::IAccessibility& AccessibilityInterface() override { return accessibility_; }

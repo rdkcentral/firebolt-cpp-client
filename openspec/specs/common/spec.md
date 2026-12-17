@@ -68,7 +68,7 @@ The client SHALL return `InvalidParams`, and no value, when a response does not 
 - **THEN** the caller receives 8589934592
 
 ### Requirement: Platform-owned limits are not checked on responses
-The client SHALL return a response value that has the right type but breaks a `minimum`, `maximum`, `minLength`, `pattern` or `format`, because those describe what the platform produces.
+The client SHALL return a response value that has the right type but breaks a `minimum`, `maximum`, `minLength`, `pattern` or `format`, because those describe what the platform produces, unless a module spec says otherwise (`Audio` checks the volume range).
 
 #### Scenario: Value outside the range
 - **WHEN** the platform answers `Accessibility.voiceGuidanceSettings` with a `rate` of 11

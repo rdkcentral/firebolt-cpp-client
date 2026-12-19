@@ -62,7 +62,7 @@ jobs:
       - name: Upload L1 coverage artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: artifacts-L1-client
+          name: artifacts-L1-firebolt-cpp-client
           path: ${{ github.workspace }}/build/coverage/
           if-no-files-found: error
 
